@@ -1,5 +1,5 @@
 /* ---- Things to tweak ---- */
-const CELL = [6, 8];           // grid spacing in px
+const CELL = [4, 5];           // grid spacing in px
 const SPIN = 0.045;            // radians per second
 const REACH = 130;             // cursor glow radius in px
 const RAMP = '··::+*oO%#@';   // dim to bright
