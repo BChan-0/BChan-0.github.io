@@ -1,5 +1,5 @@
 /* ---- Things to tweak ---- */
-const CELL = [9, 12];          // grid spacing in px
+const CELL = [6, 8];           // grid spacing in px
 const SPIN = 0.045;            // radians per second
 const REACH = 130;             // cursor glow radius in px
 const RAMP = '··::+*oO%#@';   // dim to bright
@@ -87,23 +87,24 @@ const noise = (x, y) => {
 };
 
 let W, H, dpr, cw, ch, cols, rows, trail, cx, cy, RX, RY, tilt, big;
-let nameW = 0, nameH = 0, baseH = 0, textW = 0;
+let nameX = 0, nameY = 0, nameW = 0, nameH = 0, baseH = 0, textW = 0;
 const resize = () => {
-  W = innerWidth; H = innerHeight;
+  W = document.documentElement.clientWidth; H = innerHeight;
   dpr = Math.min(2, devicePixelRatio || 1);
   canvas.width = W * dpr; canvas.height = H * dpr;
-  const k = Math.max(1, Math.sqrt(W * H / (CELL[0] * CELL[1]) / 14000)); // cap the work on huge screens
+  const k = Math.max(1, Math.sqrt(W * H / (CELL[0] * CELL[1]) / 30000)); // cap the work on huge screens
   cw = CELL[0] * k; ch = CELL[1] * k;
   cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / ch) + 1;
   trail = new Float32Array(cols * rows);
   const wide = W > H;
-  cx = W / 2; cy = H * (wide ? 0.46 : 0.39); // matches h1 top in styles.css
+  cx = W / 2; cy = H * (wide ? 0.46 : 0.45);
   tilt = wide ? -0.2 : 0;
   RX = wide ? Math.min(W * 0.46, H * 0.95) : W * 0.43;
   RY = H * (wide ? 0.38 : 0.33);
   big = Math.min(150, W * 0.3, H * 0.2);
-  const name = $('#home h1');
-  nameW = name.offsetWidth / 2 + 50; nameH = name.offsetHeight / 2 + 40;
+  const name = $('#home h1').getBoundingClientRect();
+  nameX = name.x + name.width / 2; nameY = name.y + name.height / 2;
+  nameW = name.width / 2 + 40; nameH = name.height / 2 + 30;
   baseH = $('.base').offsetHeight;
   textW = Math.min(W * 0.5, 650);
   atlas.width = Math.ceil(cw * 2 * dpr) * glyphs.length;
@@ -223,20 +224,20 @@ const frame = now => {
       const u = (qx * ct + qy * st) / RX, v = (qy * ct - qx * st) / RY;
       const r = Math.hypot(u, v), gu = u * cr + v * sr, gv = v * cr - u * sr;
       const theta = Math.atan2(gv, gu);
-      const arm = (0.5 + 0.5 * Math.cos(2 * theta - 5 * Math.log(r + 0.15))) ** 2;
-      const n1 = noise(gu * 5 + 20, gv * 5 + 20), n2 = noise(gu * 15 + 40, gv * 15 + 40);
-      let d = (arm * (0.25 + n1 * 0.95) + 0.12) * (0.45 + n2 * 0.8) * (1 - smooth(0.7, 1.75, r));
-      d += Math.exp(-r * r * 9) * 0.45;
+      const arm = (0.5 + 0.5 * Math.cos(2 * theta - 6.5 * Math.log(r + 0.1))) ** 2.6;
+      const n1 = noise(gu * 7 + 20, gv * 7 + 20), n2 = noise(gu * 28 + 80, gv * 28 + 80);
+      let d = 1.45 * Math.exp(-r * 1.25) * (arm * (0.4 + n1 * 0.9) + 0.07) * (0.4 + n2 * 0.95) * (1 - smooth(0.8, 1.5, r));
+      d += Math.exp(-r * r * 45) * 0.9 + Math.exp(-r * r * 9) * 0.3; // glowing core
       const seed = table[(i * 7 + j * 13) & 4095];
-      if (seed > 0.985) d += 0.35 + 0.3 * Math.sin(time * 1.7 + seed * 9000); // twinkling stars
+      if (seed > 0.99) d += 0.35 + 0.3 * Math.sin(time * 1.7 + seed * 9000); // twinkling stars
       d *= dim;
       // Quiet the field behind name
-      const m = Math.max(Math.abs(px - cx) / nameW, Math.abs(py - cy) / nameH);
+      const m = Math.max(Math.abs(px - nameX) / nameW, Math.abs(py - nameY) / nameH);
       d *= 1 - 0.8 * (1 - smooth(0.65, 1.15, m)) * (1 - zoom);
       // Quiet the field behind text
       if (zoom > 0.01 && !narrow) d *= 1 - 0.85 * zoom * (1 - smooth(textW, textW + 140, px));
       d *= 1 - 0.75 * (1 - zoom) * smooth(H - baseH - 30, H - baseH + 20, py);
-      let hue = 0.08 + r * 0.42 + 0.3 * Math.sin(theta + rot + 0.6), glyph = -1, hush = 1;
+      let hue = r * 0.8 + 0.12 * Math.sin(theta + rot + 0.6), glyph = -1, hush = 1;
 
       // Sections
       for (const n of live) {
@@ -268,7 +269,7 @@ const frame = now => {
         if (dist < REACH) {
           const g = (1 - dist / REACH) ** 1.5;
           if (g > t) t = g;
-          if (glyph < 0) { const push = g * (1 - g) * 26 * hush; ox = dx / (dist + 1) * push; oy = dy / (dist + 1) * push; }
+          if (glyph < 0) { const push = g * (1 - g) * 18 * hush; ox = dx / (dist + 1) * push; oy = dy / (dist + 1) * push; }
         }
       }
       trail[k] = t;
@@ -284,8 +285,9 @@ const frame = now => {
       }
 
       d = clamp(d, 0, 1);
+      if (d < 0.045) continue; // leave empty space pure black
       if (glyph < 0) glyph = ramp[Math.min(ramp.length - 1, d * ramp.length | 0)];
-      ctx.globalAlpha = 0.13 + d * 0.87;
+      ctx.globalAlpha = Math.min(1, 0.18 + d * 1.05);
       const size = 0.85 + d * 0.3, w = cw * 2 * size * dpr, hh = ch * 2 * size * dpr;
       ctx.drawImage(atlas, glyph * gw, (clamp(hue, 0, 1) * (HUES - 1) | 0) * gh, gw, gh,
         (px + ox) * dpr - w / 2, (py + oy) * dpr - hh / 2, w, hh);

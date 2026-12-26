@@ -1,22 +1,24 @@
 /* Colors and type */
 :root {
   color-scheme: dark;
-  --bg: #101213;
+  --bg: #000;
   --ink: #f2f3f5;
   --muted: #a7adb8;
   --rule: #ffffff1f;
   --link: #8fbcff;
 
-  --g1: #f4a9e4;
-  --g2: #b9adff;
-  --g3: #6ea8ff;
-  --g4: #35c6ee;
+  --g1: #ff8fdc;
+  --g2: #a88cff;
+  --g3: #5b9bff;
+  --g4: #22d3f5;
   --gradient: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g4));
 
   --gutter: max(clamp(1.1rem, 3.5vw, 3rem), env(safe-area-inset-left, 0px));
 }
 
 * { box-sizing: border-box; min-width: 0; margin: 0; }
+
+html { background: var(--bg); overflow-x: hidden; }
 
 body {
   min-height: 100dvh;
@@ -45,7 +47,6 @@ h2:focus { outline: none; }
   font-size: clamp(2.6rem, 6.4vw, 6rem);
   line-height: 0.98;
   letter-spacing: -0.045em;
-  text-align: center;
 }
 
 .base {
@@ -72,12 +73,10 @@ h2:focus { outline: none; }
 .js #home { position: fixed; inset: 0; transition: opacity 0.35s; }
 .js #home h1 {
   position: absolute;
-  left: 50%;
-  top: 46%;
-  transform: translate(-50%, -50%);
+  left: var(--gutter);
+  top: clamp(1.25rem, 4vh, 2.5rem);
   pointer-events: none;
 }
-@media (orientation: portrait) { .js #home h1 { top: 39%; } }
 .js .base { position: absolute; inset: auto 0 0; pointer-events: none; }
 .js .base > * { pointer-events: auto; }
 
@@ -168,7 +167,7 @@ h3 { font-weight: 600; font-size: 1.2rem; line-height: 1.35; letter-spacing: -0.
   overflow-x: auto;
   scrollbar-width: none;
   padding: 0.35rem;
-  background: #191b1df2;
+  background: #0e0e11f2;
   border: 1px solid var(--rule);
   border-radius: 18px;
 }
@@ -191,7 +190,7 @@ h3 { font-weight: 600; font-size: 1.2rem; line-height: 1.35; letter-spacing: -0.
     margin: 0 calc(var(--gutter) * -1);
     padding: 0 var(--gutter) 2rem;
   }
-  .js .col { min-height: 56vh; background: linear-gradient(transparent, #101213e8 5rem); }
+  .js .col { min-height: 56vh; background: linear-gradient(transparent, #000000e0 5rem); }
   .js .base { font-size: 1rem; }
 }
 
