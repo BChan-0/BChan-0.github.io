@@ -4,6 +4,7 @@ const SPIN = 0.045;            // radians per second
 const REACH = 130;             // cursor glow radius in px
 const STARS = 0.012;           // share of cells that are background stars
 const RIPPLE = { speed: 260, length: 52, rings: 2.5, fade: 0.9, power: 1 }; // px per second, px between rings, rings per click, higher fades sooner, strength
+const SUS = { cells: 3, speed: 45, turn: 0.4, wait: [4, 12], color: '#ff2b3a' }; // crewmate: size in cells, px per second, radians per second, seconds between visits
 const RAMP = '··::+*oO%#@';   // dim to bright
 
 const SECTIONS = {
@@ -224,6 +225,43 @@ const stir = dt => {
   if (!rippling) { water.fill(0); before.fill(0); }
 };
 
+/* ---- Crewmate ----
+   One at a time: drifts in from a random edge, crosses the page, leaves, waits, repeats. */
+const SUS_FONT = '700 100px "Noto Sans Sinhala", "Sinhala Sangam MN", "Nirmala UI", sans-serif';
+document.fonts?.load(SUS_FONT, 'ඞ').catch(() => {});
+let sus = null, susWait = 2;
+const drift = dt => {
+  const edge = SUS.cells * Math.max(cw, ch); // far enough out to be fully hidden
+  if (!sus) {
+    if ((susWait -= dt) > 0) return;
+    const turn = Math.random() < 0.5 ? -1 : 1, spot = () => 0.15 + Math.random() * 0.7;
+    let from = [-edge, H * spot()], to = [W + edge, H * spot()];                              // side to side
+    if (Math.random() < 0.35) { from = [W * spot(), -edge]; to = [W * spot(), H + edge]; }    // or top to bottom
+    if (Math.random() < 0.5) [from, to] = [to, from];
+    const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    sus = { x: from[0], y: from[1], vx: (to[0] - from[0]) / far * SUS.speed, vy: (to[1] - from[1]) / far * SUS.speed,
+      left: far, angle: Math.random() * 7, turn: turn * SUS.turn };
+  }
+  sus.x += sus.vx * dt; sus.y += sus.vy * dt;
+  sus.angle += sus.turn * dt;
+  sus.left -= SUS.speed * dt;
+  if (sus.left <= 0) { sus = null; susWait = mix(...SUS.wait, Math.random()); }
+};
+const drawSus = () => {
+  ctx.font = SUS_FONT;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const m = ctx.measureText('ඞ');
+  const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const fit = Math.min(SUS.cells * cw / w, SUS.cells * ch / h) * dpr;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = SUS.color;
+  ctx.translate(sus.x * dpr, sus.y * dpr);
+  ctx.rotate(sus.angle);
+  ctx.scale(fit, fit);
+  ctx.fillText('ඞ', m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2); // centered, so it spins in place
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+};
+
 /* ---- Drawing ---- */
 let last = 0, time = 0;
 const frame = now => {
@@ -258,6 +296,7 @@ const frame = now => {
     n.link.classList.toggle('hot', n === hot);
   }
   stir(dt);
+  if (!still) drift(dt);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -345,6 +384,7 @@ const frame = now => {
         if (hue > 1) hue = 2 - hue;
       }
 
+      if (sus && Math.abs(px - sus.x) < (SUS.cells + 1) / 2 * cw && Math.abs(py - sus.y) < (SUS.cells + 1) / 2 * ch) continue; // clear its cells
       d = clamp(d, 0, 1);
       if (d < 0.045) continue; // leave empty space black
       if (glyph < 0) glyph = ramp[Math.min(ramp.length - 1, d * ramp.length | 0)];
@@ -354,6 +394,7 @@ const frame = now => {
         (px + ox) * dpr - w / 2, (py + oy) * dpr - hh / 2, w, hh);
     }
   }
+  if (sus) drawSus();
 };
 
 resize();
