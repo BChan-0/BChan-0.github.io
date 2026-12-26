@@ -2,49 +2,119 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bonnie Chan</title>
   <meta name="description" content="Bonnie Chan studies computer science and economics at Harvard, builds software, and teaches data science.">
+  <meta name="theme-color" content="#101213">
   <meta property="og:title" content="Bonnie Chan">
   <meta property="og:description" content="Software, data consulting, and product work.">
   <meta property="og:type" content="website">
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="sky" aria-hidden="true"></canvas>
 
-  <header class="top">
-    <nav aria-label="Sections">
-      <a href="#work">Work</a>
-      <a href="#projects">Projects</a>
-      <a href="#education">Education</a>
-      <a href="#contact">Contact</a>
+  <!-- Home: the galaxy. Each link here orbits the name. Its href matches a section id below. -->
+  <header id="home">
+    <h1>Bonnie <br>Chan</h1>
+    <nav id="orbit" aria-label="Sections">
+      <a href="#art"><span>Art</span></a>
+      <a href="#code"><span>Code</span></a>
+      <a href="#novel"><span>Visual novel</span></a>
+      <a href="#clubs"><span>Club websites</span></a>
+      <a href="#work"><span>Work</span></a>
+      <a href="#about"><span>About</span></a>
     </nav>
-  </header>
-
-  <main id="main">
-    <section class="hero">
-      <h1>Bonnie<br>Chan</h1>
+    <div class="base">
       <p class="lede">
         I study computer science and economics at Harvard. I build software,
         teach data consulting, and lead product teams for real clients.
       </p>
-      <p class="hero-links">
+      <p class="links">
         <a href="https://github.com/BChan-0">GitHub</a>
         <a href="https://www.linkedin.com/in/bonnie-chan-261aa3289">LinkedIn</a>
         <a href="mailto:bonchan35@gmail.com">Email</a>
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
       </p>
+    </div>
+  </header>
+
+  <nav id="bar" aria-label="Jump to section">
+    <a href="#" class="back">← Galaxy</a>
+    <a href="#art">Art</a>
+    <a href="#code">Code</a>
+    <a href="#novel">Visual novel</a>
+    <a href="#clubs">Club websites</a>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+  </nav>
+
+  <main>
+    <section class="panel" id="art" aria-labelledby="art-h">
+      <div class="col">
+        <h2 id="art-h" tabindex="-1">Art</h2>
+        
+        <p>Portfolio coming soon.</p>
+      </div>
     </section>
 
-    <section class="band" id="work" aria-labelledby="work-h">
-      <h2 id="work-h">Work</h2>
-      <ol class="ledger">
-        <li>
-          <span class="when">Summer 2026</span>
-          <div>
+    <section class="panel" id="code" aria-labelledby="code-h">
+      <div class="col">
+        <h2 id="code-h" tabindex="-1">Code</h2>
+        <ul class="list">
+          <li>
+            <h3><a href="https://github.com/valkey-io/valkey-ci-agent">Valkey CI agent</a></h3>
+            <p>Tools that write release notes and catch failing tests for the Valkey project.</p>
+            <p class="note">Python</p>
+          </li>
+          <li>
+            <h3><a href="https://github.com/BChan-0/GenshinGachaData">Genshin gacha data</a></h3>
+            <p>
+              A data science seminar I taught at the Harvard Summit for Young
+              Leaders in China, using Genshin Impact game mechanics data to teach analysis.
+            </p>
+            <p class="note">Jupyter, Python</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="novel" aria-labelledby="novel-h">
+      <div class="col">
+        <h2 id="novel-h" tabindex="-1">Visual novel</h2>
+        <ul class="list">
+          <li>
+            <h3><a href="https://github.com/BChan-0/Love-and-Deliverables">Love and Deliverables</a></h3>
+            <p>A satirical visual novel parody made in Unity.</p>
+            <p class="note">C#, Unity</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="clubs" aria-labelledby="clubs-h">
+      <div class="col">
+        <h2 id="clubs-h" tabindex="-1">Club websites</h2>
+        <ul class="list">
+          <li>
+            <h3><a href="https://github.com/BChan-0/product-lab-react-transfer">Harvard Product Lab site</a></h3>
+            <p>The Harvard Product Lab website, built in React.</p>
+            <p class="note">JavaScript, React</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel" id="work" aria-labelledby="work-h">
+      <div class="col">
+        <h2 id="work-h" tabindex="-1">Work</h2>
+        <ol class="list">
+          <li>
+            <p class="note">Summer 2026</p>
             <h3>Software Development Engineer Intern, AWS ElastiCache</h3>
             <p>
               Worked on Valkey, the open-source key-value database. Built a
@@ -52,105 +122,56 @@
               source in
               <a href="https://github.com/valkey-io/valkey-ci-agent">valkey-ci-agent</a>.
             </p>
-          </div>
-        </li>
-        <li>
-          <span class="when">2025 to now</span>
-          <div>
+          </li>
+          <li>
+            <p class="note">2025 to now</p>
             <h3>Executive Director, Harvard Product Lab (Prev: Director of Case Affairs)</h3>
-            <p>
-              Restructuring and rebuilding from scratch; exciting things coming
-            </p>
-          </div>
-        </li>
-        <li>
-          <span class="when">2025 to now</span>
-          <div>
+            <p>Restructuring and rebuilding from scratch; exciting things coming</p>
+          </li>
+          <li>
+            <p class="note">2025 to now</p>
             <h3>Chief Operations Officer, Harvard Data Analytics Group (Prev: Director of Education)</h3>
-            <p>
-              Directed education and operations for Harvard's premier data consulting student org
-            </p>
-          </div>
-        </li>
-        <li>
-          <span class="when">2023 to 2025</span>
-          <div>
+            <p>Directed education and operations for Harvard's premier data consulting student org</p>
+          </li>
+          <li>
+            <p class="note">2023 to 2025</p>
             <h3>Undergraduate research fellow, UNT Biomedical Engineering</h3>
-            <p>
-              Soft robotics research in exploding juice, food packaging, and hair straighteners; side effect in prosthetics applications?
-            </p>
-          </div>
-        </li>
-      </ol>
+            <p>Soft robotics research in exploding juice, food packaging, and hair straighteners; side effect in prosthetics applications?</p>
+          </li>
+        </ol>
+      </div>
     </section>
 
-    <section class="band" id="projects" aria-labelledby="projects-h">
-      <h2 id="projects-h">Projects</h2>
-      <ul class="projects">
-        <li>
-          <h3><a href="https://github.com/valkey-io/valkey-ci-agent">Valkey CI agent</a></h3>
-          <p>Tools that write release notes and catch failing tests for the Valkey project.</p>
-          <p class="tech">Python</p>
-        </li>
-        <li>
-          <h3><a href="https://github.com/BChan-0/GenshinGachaData">Genshin gacha data</a></h3>
-          <p>
-            A data science seminar I taught at the Harvard Summit for Young
-            Leaders in China, using Genshin Impact game mechanics data to teach analysis.
-          </p>
-          <p class="tech">Jupyter, Python</p>
-        </li>
-        <li>
-          <h3><a href="https://github.com/BChan-0/product-lab-react-transfer">Harvard Product Lab site</a></h3>
-          <p>The Harvard Product Lab website, built in React.</p>
-          <p class="tech">JavaScript, React</p>
-        </li>
-        <li>
-          <h3><a href="https://github.com/BChan-0/Love-and-Deliverables">Love and Deliverables</a></h3>
-          <p>A satirical visual novel parody made in Unity.</p>
-          <p class="tech">C#, Unity</p>
-        </li>
-      </ul>
-    </section>
-
-    <section class="band" id="education" aria-labelledby="education-h">
-      <h2 id="education-h">Education</h2>
-      <ol class="ledger">
-        <li>
-          <span class="when">Class of 2029</span>
-          <div>
+    <section class="panel" id="about" aria-labelledby="about-h">
+      <div class="col">
+        <h2 id="about-h" tabindex="-1">About</h2>
+        <ol class="list">
+          <li>
+            <p class="note">Class of 2029</p>
             <h3>Harvard College</h3>
             <p>computer science, data analytics in sociology, economics (in that order)</p>
-          </div>
-        </li>
-        <li>
-          <span class="when">Class of 2025</span>
-          <div>
+          </li>
+          <li>
+            <p class="note">Class of 2025</p>
             <h3>Texas Academy of Mathematics and Science</h3>
-            <p>visual arts & design</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="band" id="contact" aria-labelledby="contact-h">
-      <h2 id="contact-h">Contact</h2>
-      <div>
-        <p class="contact-line">
-          The fastest way to reach me is
-          <a href="mailto:bonniechan@college.harvard.edu">bonniechan@college.harvard.edu</a>.
-        </p>
-        <p>
-          I'm also on
-          <a href="https://www.linkedin.com/in/bonnie-chan-261aa3289">LinkedIn</a>
-          and <a href="https://github.com/BChan-0">GitHub</a>.
-        </p>
+            <p>visual arts &amp; design</p>
+          </li>
+          <li>
+            <h3>Contact</h3>
+            <p>
+              The fastest way to reach me is
+              <a href="mailto:bonniechan@college.harvard.edu">bonniechan@college.harvard.edu</a>.
+              I'm also on
+              <a href="https://www.linkedin.com/in/bonnie-chan-261aa3289">LinkedIn</a>
+              and <a href="https://github.com/BChan-0">GitHub</a>.
+            </p>
+          </li>
+        </ol>
+        <p class="note">free will since 2007</p>
       </div>
     </section>
   </main>
 
-  <footer class="foot">
-    <p>free will since 2007</p>
-  </footer>
+  <script src="galaxy.js"></script>
 </body>
 </html>
