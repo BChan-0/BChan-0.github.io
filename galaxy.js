@@ -3,6 +3,7 @@ const CELL = [4, 5];           // grid spacing in px
 const SPIN = 0.045;            // radians per second
 const REACH = 130;             // cursor glow radius in px
 const STARS = 0.012;           // share of cells that are background stars
+const RIPPLE = { speed: 260, length: 52, rings: 2.5, fade: 0.9, power: 1 }; // px per second, px between rings, rings per click, higher fades sooner, strength
 const RAMP = '··::+*oO%#@';   // dim to bright
 
 const SECTIONS = {
@@ -58,7 +59,7 @@ const nodes = Object.entries(SECTIONS).map(([id, s], i, all) => {
   };
 });
 
-// Every character in every gradient color
+// Every character in every color
 const glyphs = [...new Set(RAMP + nodes.map(n => n.chars).join(''))];
 const glyphAt = Object.fromEntries(glyphs.map((g, i) => [g, i]));
 const ramp = [...RAMP].map(g => glyphAt[g]);
@@ -72,7 +73,7 @@ const shade = t => {
   return `rgb(${stops[i].map((v, k) => Math.round(mix(v, stops[i + 1][k], p - i)))})`;
 };
 
-// Smooth noise that turns
+// Smooth noise
 const N = 64, table = Float32Array.from({ length: N * N }, () => Math.random());
 const noise = (x, y) => {
   const xi = Math.floor(x), yi = Math.floor(y);
@@ -82,16 +83,17 @@ const noise = (x, y) => {
   return mix(mix(table[c + a], table[c + b], fx), mix(table[d + a], table[d + b], fx), fy);
 };
 
-let W, H, dpr, cw, ch, cols, rows, trail, seeds, stars, cx, cy, RX, RY, tilt, big;
+let W, H, dpr, cw, ch, cols, rows, trail, water, before, rippling, seeds, stars, cx, cy, RX, RY, tilt, big;
 let nameX = 0, nameY = 0, nameW = 0, nameH = 0, baseH = 0, textW = 0;
 const resize = () => {
   W = document.documentElement.clientWidth; H = innerHeight;
   dpr = Math.min(2, devicePixelRatio || 1);
   canvas.width = W * dpr; canvas.height = H * dpr;
-  const k = Math.max(1, Math.sqrt(W * H / (CELL[0] * CELL[1]) / 30000)); // cap the work on huge screens
+  const k = Math.max(1, Math.sqrt(W * H / (CELL[0] * CELL[1]) / 30000));
   cw = CELL[0] * k; ch = CELL[1] * k;
   cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / ch) + 1;
   trail = new Float32Array(cols * rows);
+  water = new Float32Array(cols * rows); before = new Float32Array(cols * rows); rippling = false;
   // Background stars
   seeds = Float32Array.from({ length: cols * rows }, () => Math.random());
   stars = new Map();
@@ -126,7 +128,7 @@ const resize = () => {
 
 /* ---- Input ---- */
 const mouse = { x: -999, y: -999, on: false };
-const waves = [];
+const drops = []; // clicks still stirring the water
 let hot = null, open = null, shown = null, zoom = 0, paused = false, spin = SPIN, rot = 0.35;
 
 addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
@@ -134,7 +136,7 @@ addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY;
 });
 addEventListener('pointerdown', e => {
   mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
-  if (!calm.matches) waves.push({ x: e.clientX, y: e.clientY, t: 0 });
+  if (!calm.matches) drops.push({ x: e.clientX, y: e.clientY, t: 0 });
 });
 addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mouse.on = false; });
 addEventListener('pointercancel', () => { mouse.on = false; });
@@ -176,6 +178,52 @@ const route = () => {
   } else if (was) was.link.focus({ preventScroll: true });
 };
 
+/* ---- Water ----
+   One shared surface, moved by the wave equation. Ripples add up where crests meet,
+   cancel where a crest meets a trough, and bounce off the edges of the page. */
+let owed = 0; // time not yet simulated
+const stir = dt => {
+  if (!drops.length && !rippling) return;
+  const { speed, length, rings, fade, power } = RIPPLE;
+  // Always the same small step: an uneven one would pump energy into the waves
+  const h = 0.7 / (speed * Math.hypot(1 / cw, 1 / ch));
+  owed += dt;
+  const steps = Math.floor(owed / h);
+  owed -= steps * h;
+  const kx = (speed * h / cw) ** 2, ky = (speed * h / ch) ** 2, keep = Math.exp(-fade * h);
+  const beat = Math.PI * 2 * speed / length, lasts = rings * length / speed, size = length / 4;
+  for (let n = 0; n < steps; n++) {
+    let peak = 0;
+    for (let j = 0, k = 0; j < rows; j++) {
+      const up = j ? -cols : 0, down = j < rows - 1 ? cols : 0;
+      for (let i = 0; i < cols; i++, k++) {
+        const w = water[k];
+        const v = w + (w - before[k]) * keep
+          + kx * (water[i ? k - 1 : k] + water[i < cols - 1 ? k + 1 : k] - 2 * w)
+          + ky * (water[k + up] + water[k + down] - 2 * w);
+        before[k] = v; // becomes the new surface when the two swap below
+        if (v > peak) peak = v; else if (-v > peak) peak = -v;
+      }
+    }
+    [water, before] = [before, water];
+    for (const d of drops) { // each click bobs up and down, sending out rings
+      d.t += h;
+      const push = Math.sin(d.t * beat) * Math.sin(Math.min(1, d.t / lasts) * Math.PI) * beat * beat * h * h * power * 3.4;
+      const reach = size * 3;
+      for (let j = Math.max(0, (d.y - reach) / ch | 0); j < Math.min(rows, (d.y + reach) / ch); j++) {
+        for (let i = Math.max(0, (d.x - reach) / cw | 0); i < Math.min(cols, (d.x + reach) / cw); i++) {
+          const x = (i + 0.5) * cw - d.x, y = (j + 0.5) * ch - d.y;
+          const q = (x * x + y * y) / (size * size);
+          water[j * cols + i] += push * (1 - q) * Math.exp(-q); // lifts as much water as it pushes down
+        }
+      }
+    }
+    for (let n = drops.length; n--;) if (drops[n].t >= lasts) drops.splice(n, 1);
+    rippling = peak > 0.004 || drops.length > 0;
+  }
+  if (!rippling) { water.fill(0); before.fill(0); }
+};
+
 /* ---- Drawing ---- */
 let last = 0, time = 0;
 const frame = now => {
@@ -209,8 +257,7 @@ const frame = now => {
     n.link.style.setProperty('--grow', mix(1, 1.45, n.heat));
     n.link.classList.toggle('hot', n === hot);
   }
-  for (const w of waves) w.t += dt;
-  while (waves.length && waves[0].t > 1.8) waves.shift();
+  stir(dt);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -282,9 +329,14 @@ const frame = now => {
         }
       }
       trail[k] = t;
-      for (const w of waves) {
-        const g = 1 - Math.abs(Math.hypot(px - w.x, py - w.y) - w.t * 620) / 60;
-        if (g > 0) t = Math.max(t, g * (1 - w.t / 1.8) * 0.75);
+      if (rippling) { // crests glow, troughs go dark, slopes nudge the characters
+        const w = water[k] * hush;
+        if (w > 0) t = Math.max(t, Math.min(1, w * 2.2));
+        else if (glyph < 0) d *= Math.max(0.1, 1 + w * 3);
+        if (glyph < 0 && i && j && i < cols - 1 && j < rows - 1) {
+          ox += clamp((water[k - 1] - water[k + 1]) * 9, -5, 5) * hush;
+          oy += clamp((water[k - cols] - water[k + cols]) * 9, -5, 5) * hush;
+        }
       }
       t *= hush;
       if (t > 0.01 && glyph < 0) {
