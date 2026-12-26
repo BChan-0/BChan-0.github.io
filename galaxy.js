@@ -2,6 +2,7 @@
 const CELL = [4, 5];           // grid spacing in px
 const SPIN = 0.045;            // radians per second
 const REACH = 130;             // cursor glow radius in px
+const STARS = 0.012;           // share of cells that are background stars
 const RAMP = '··::+*oO%#@';   // dim to bright
 
 const SECTIONS = {
@@ -12,16 +13,11 @@ const SECTIONS = {
       c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
     }
   } },
-  code: { chars: '{}<>/;=', hue: [0.55, 1], draw(c) {
+  projects: { chars: '{}<>/;=', hue: [0.55, 1], draw(c) {
     c.lineWidth = 11; c.beginPath();
     c.moveTo(30, 22); c.lineTo(7, 50); c.lineTo(30, 78);
     c.moveTo(70, 22); c.lineTo(93, 50); c.lineTo(70, 78);
     c.moveTo(59, 14); c.lineTo(41, 86); c.stroke();
-  } },
-  novel: { chars: '<3o*', hue: [0, 0.35], draw(c) {
-    c.beginPath(); c.moveTo(50, 90);
-    c.bezierCurveTo(-22, 42, 16, -8, 50, 26);
-    c.bezierCurveTo(84, -8, 122, 42, 50, 90); c.fill();
   } },
   clubs: { chars: '[]#=', hue: [0.3, 0.85], draw(c) {
     c.lineWidth = 8; c.strokeRect(8, 16, 84, 68); c.fillRect(8, 16, 84, 17);
@@ -36,7 +32,7 @@ const SECTIONS = {
     c.beginPath(); c.ellipse(50, 92, 42, 36, 0, Math.PI, 0); c.fill();
   } },
 };
-const ALIASES = { projects: 'code', education: 'about', contact: 'about' }; // old links
+const ALIASES = { code: 'projects', novel: 'projects', education: 'about', contact: 'about' }; // old links
 
 /* ---- Setup ---- */
 const $ = s => document.querySelector(s);
@@ -86,7 +82,7 @@ const noise = (x, y) => {
   return mix(mix(table[c + a], table[c + b], fx), mix(table[d + a], table[d + b], fx), fy);
 };
 
-let W, H, dpr, cw, ch, cols, rows, trail, cx, cy, RX, RY, tilt, big;
+let W, H, dpr, cw, ch, cols, rows, trail, seeds, stars, cx, cy, RX, RY, tilt, big;
 let nameX = 0, nameY = 0, nameW = 0, nameH = 0, baseH = 0, textW = 0;
 const resize = () => {
   W = document.documentElement.clientWidth; H = innerHeight;
@@ -96,6 +92,16 @@ const resize = () => {
   cw = CELL[0] * k; ch = CELL[1] * k;
   cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / ch) + 1;
   trail = new Float32Array(cols * rows);
+  // Background stars
+  seeds = Float32Array.from({ length: cols * rows }, () => Math.random());
+  stars = new Map();
+  seeds.forEach((v, k) => {
+    if (v < STARS) stars.set(k, {
+      glow: 0.12 + 0.6 * Math.random() ** 2.5,
+      a: 0.3 + Math.random() * 1.5, b: 0.2 + Math.random() * 0.9,
+      p: Math.random() * 7, q: Math.random() * 7,
+    });
+  });
   const wide = W > H;
   cx = W / 2; cy = H * (wide ? 0.46 : 0.45);
   tilt = wide ? -0.2 : 0;
@@ -228,8 +234,11 @@ const frame = now => {
       const n1 = noise(gu * 7 + 20, gv * 7 + 20), n2 = noise(gu * 28 + 80, gv * 28 + 80);
       let d = 1.45 * Math.exp(-r * 1.25) * (arm * (0.4 + n1 * 0.9) + 0.07) * (0.4 + n2 * 0.95) * (1 - smooth(0.8, 1.5, r));
       d += Math.exp(-r * r * 45) * 0.9 + Math.exp(-r * r * 9) * 0.3; // glowing core
-      const seed = table[(i * 7 + j * 13) & 4095];
-      if (seed > 0.99) d += 0.35 + 0.3 * Math.sin(time * 1.7 + seed * 9000); // twinkling stars
+      const seed = seeds[k];
+      if (seed < STARS) {
+        const o = stars.get(k);
+        d += o.glow * (0.55 + 0.9 * Math.max(0, Math.sin(time * o.a + o.p) * Math.sin(time * o.b + o.q)));
+      }
       d *= dim;
       // Quiet the field behind name
       const m = Math.max(Math.abs(px - nameX) / nameW, Math.abs(py - nameY) / nameH);
@@ -285,7 +294,7 @@ const frame = now => {
       }
 
       d = clamp(d, 0, 1);
-      if (d < 0.045) continue; // leave empty space pure black
+      if (d < 0.045) continue; // leave empty space black
       if (glyph < 0) glyph = ramp[Math.min(ramp.length - 1, d * ramp.length | 0)];
       ctx.globalAlpha = Math.min(1, 0.18 + d * 1.05);
       const size = 0.85 + d * 0.3, w = cw * 2 * size * dpr, hh = ch * 2 * size * dpr;

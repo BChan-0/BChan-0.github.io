@@ -102,6 +102,11 @@ h2:focus { outline: none; }
   text-shadow: 0 0 8px var(--bg), 0 0 8px var(--bg), 0 0 3px var(--bg);
   transform: translate(-50%, var(--drop, 24px)) scale(var(--grow, 1));
 }
+/* appear on hover or keyboard focus*/
+@media (hover: hover) {
+  .js #orbit span { opacity: 0; transition: opacity 0.2s; }
+  .js #orbit a.hot span { opacity: 1; }
+}
 .js #orbit a.hot span {
   background: var(--gradient);
   background-clip: text;
