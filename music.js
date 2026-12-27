@@ -44,7 +44,7 @@
     return bag.pop();
   };
   const mark = () => { for (const b of root.querySelectorAll('[data-song]')) b.toggleAttribute('data-on', b.dataset.song === now[2]); };
-  const slot = make('a', { href: `https://open.spotify.com/track/${now[2]}`, textContent: `${now[0]} on Spotify` }); // fallback link
+  const slot = make('a', { target: '_blank', rel: 'noopener', href: `https://open.spotify.com/track/${now[2]}`, textContent: `${now[0]} on Spotify` }); // fallback link
   const screen = make('div', { className: 'tv' }, slot);
   const skip = make('button', { type: 'button', textContent: 'Next →' });
 

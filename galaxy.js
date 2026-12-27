@@ -1,7 +1,9 @@
 /* ---- Things to tweak ---- */
 const CELL = [4, 5];           // grid spacing in px
 const SPIN = 0.045;            // radians per second
-const REACH = 130;             // cursor glow radius in px
+const REACH = 110;             // cursor glow radius in px
+const PUSH = 10, GLOW = 0.6;   // cursor: how far it spreads characters (px), brightness
+const HOME = { color: 0.35, text: 0.82 };   // home page: galaxy saturation, character size
 const STARS = 0.012;           // share of cells that are background stars
 const RIPPLE = { speed: 260, length: 52, rings: 2.5, fade: 0.9, power: 1 }; // px per second, px between rings, rings per click, higher fades sooner, strength
 const SUS = { cells: 3, speed: 45, turn: 0.4, wait: [4, 12], color: '#ff2b3a' }; // crewmate: size in cells, px per second, radians per second, seconds between visits
@@ -39,6 +41,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const mix = (a, b, t) => a + (b - a) * t;
+
+for (const a of document.querySelectorAll('a[href^="http"]')) { a.target = '_blank'; a.rel = 'noopener'; } // new tab
 
 const S = 160; // picture resolution
 
@@ -105,9 +109,10 @@ const HUES = 32, atlas = document.createElement('canvas');
 const css = getComputedStyle(document.documentElement);
 const stops = [1, 2, 3, 4].map(i => css.getPropertyValue('--g' + i).trim())
   .map(h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)));
-const shade = t => {
+const shade = (t, color = 1) => {
   const p = clamp(t, 0, 1) * 3, i = Math.min(2, p | 0);
-  return `rgb(${stops[i].map((v, k) => Math.round(mix(v, stops[i + 1][k], p - i)))})`;
+  const rgb = stops[i].map((v, k) => mix(v, stops[i + 1][k], p - i)), gray = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
+  return `rgb(${rgb.map(v => Math.round(mix(gray, v, color)))})`;
 };
 
 // Smooth noise
@@ -153,12 +158,12 @@ const resize = () => {
   baseH = $('.base').offsetHeight;
   textW = Math.min(W * 0.5, 650);
   atlas.width = Math.ceil(cw * 2 * dpr) * glyphs.length;
-  atlas.height = Math.ceil(ch * 2 * dpr) * HUES;
-  const a = atlas.getContext('2d'), gw = atlas.width / glyphs.length, gh = atlas.height / HUES;
+  atlas.height = Math.ceil(ch * 2 * dpr) * (HUES * 2);
+  const a = atlas.getContext('2d'), gw = atlas.width / glyphs.length, gh = atlas.height / (HUES * 2);
   a.font = `600 ${ch * 1.15 * dpr}px ui-monospace, Menlo, Consolas, monospace`;
   a.textAlign = 'center'; a.textBaseline = 'middle';
-  for (let h = 0; h < HUES; h++) {
-    a.fillStyle = shade(h / (HUES - 1));
+  for (let h = 0; h < HUES * 2; h++) { // vivid rows, then muted ones
+    a.fillStyle = h < HUES ? shade(h / (HUES - 1)) : shade((h - HUES) / (HUES - 1), HOME.color);
     glyphs.forEach((g, i) => a.fillText(g, (i + 0.5) * gw, (h + 0.5) * gh));
   }
 };
@@ -337,7 +342,7 @@ const frame = now => {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const gw = atlas.width / glyphs.length, gh = atlas.height / HUES;
+  const gw = atlas.width / glyphs.length, gh = atlas.height / (HUES * 2);
   const cr = Math.cos(rot), sr = Math.sin(rot), decay = Math.exp(-dt * 2.6);
   const scale = 1 + zoom * 1.3, dim = 1 - zoom * 0.55;
   const live = nodes.filter(n => n.fade > 0.02);
@@ -368,7 +373,7 @@ const frame = now => {
       // Quiet the field behind text
       if (zoom > 0.01 && !narrow) d *= 1 - 0.85 * zoom * (1 - smooth(textW, textW + 140, px));
       d *= 1 - 0.75 * (1 - zoom) * smooth(H - baseH - 30, H - baseH + 20, py);
-      let hue = r * 0.8 + 0.12 * Math.sin(theta + rot + 0.6), glyph = -1, hush = 1;
+      let hue = r * 0.8 + 0.12 * Math.sin(theta + rot + 0.6), glyph = -1, hush = 1, tint = zoom; // home is muted, sections are vivid
 
       // Sections
       for (const n of live) {
@@ -383,6 +388,7 @@ const frame = now => {
         const inside = 1 - smooth(0.95, 1.4, dist);
         d *= 1 - mix(0.8, 0.88, h) * n.fade * inside;
         hush = Math.min(hush, 1 - h * inside);
+        tint = Math.max(tint, smooth(0.5, 1.2, e / (d + 0.01)));
         if (n.tone && pic > 0.4) {
           const s = Math.max(1, Math.round(cw / n.r * S / 4)); // half a character
           let tone = 0;
@@ -406,7 +412,7 @@ const frame = now => {
         if (dist < REACH) {
           const g = (1 - dist / REACH) ** 1.5;
           if (g > t) t = g;
-          if (glyph < 0) { const push = g * (1 - g) * 18 * hush; ox = dx / (dist + 1) * push; oy = dy / (dist + 1) * push; }
+          if (glyph < 0) { const push = g * (1 - g) * PUSH * hush; ox = dx / (dist + 1) * push; oy = dy / (dist + 1) * push; }
         }
       }
       trail[k] = t;
@@ -421,19 +427,25 @@ const frame = now => {
       }
       t *= hush;
       if (t > 0.01 && glyph < 0) {
-        d += t * (0.3 + n1 * 0.45);
-        hue = mix(hue, (px / W * 1.6 + py / H * 0.8 + time * 0.05) % 2, Math.min(1, t * 1.6));
-        if (hue > 1) hue = 2 - hue;
+        d += t * (0.3 + n1 * 0.45) * GLOW;
+        tint = Math.max(tint, Math.min(0.8, t * 1.3));
       }
 
       if (sus && Math.abs(px - sus.x) < (SUS.cells + 1) / 2 * cw && Math.abs(py - sus.y) < (SUS.cells + 1) / 2 * ch) continue; // clear its cells
       d = clamp(d, 0, 1);
       if (d < 0.045) continue; // leave empty space black
       if (glyph < 0) glyph = ramp[Math.min(ramp.length - 1, d * ramp.length | 0)];
-      ctx.globalAlpha = Math.min(1, 0.18 + d * 1.05);
-      const size = 0.85 + d * 0.3, w = cw * 2 * size * dpr, hh = ch * 2 * size * dpr;
-      ctx.drawImage(atlas, glyph * gw, (clamp(hue, 0, 1) * (HUES - 1) | 0) * gh, gw, gh,
-        (px + ox) * dpr - w / 2, (py + oy) * dpr - hh / 2, w, hh);
+      const alpha = Math.min(1, 0.18 + d * 1.05);
+      const size = (0.85 + d * 0.3) * mix(HOME.text, 1, zoom), row = clamp(hue, 0, 1) * (HUES - 1) | 0, w = cw * 2 * size * dpr, hh = ch * 2 * size * dpr;
+      const x = (px + ox) * dpr - w / 2, y = (py + oy) * dpr - hh / 2;
+      if (tint < 0.98) {
+        ctx.globalAlpha = alpha * (1 - tint);
+        ctx.drawImage(atlas, glyph * gw, (HUES + row) * gh, gw, gh, x, y, w, hh);
+      }
+      if (tint > 0.02) {
+        ctx.globalAlpha = alpha * tint;
+        ctx.drawImage(atlas, glyph * gw, row * gh, gw, gh, x, y, w, hh);
+      }
     }
   }
   if (sus) drawSus();
