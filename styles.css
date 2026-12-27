@@ -145,12 +145,12 @@ h3 { font-weight: 600; font-size: 1.05rem; line-height: 1.45; letter-spacing: -0
 .col > .note { margin-top: 1.5rem; }
 
 /* Yearbook */
-.book { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
-.book a { display: block; border-radius: 3px; }
-.book img { display: block; width: auto; height: clamp(6.2rem, 9vw, 8rem); border-radius: 3px; background: #15151a; transition: transform 0.2s; }
-.book .cover { width: 100%; }
-.book .cover img { width: 100%; height: auto; }
-.book a:hover img { transform: scale(1.03); }
+.book { margin-top: 1rem; }
+.book img { display: block; width: 100%; height: auto; }
+.book.ready { height: clamp(20rem, 52vh, 34rem); }
+.book canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+#open-book { margin-top: 0.75rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--rule); border-radius: 12px; background: #0e0e11f2; color: var(--ink); font: inherit; cursor: pointer; }
+#open-book:hover { background: #ffffff14; }
 
 #reader {
   width: 100%;
@@ -159,15 +159,13 @@ h3 { font-weight: 600; font-size: 1.05rem; line-height: 1.45; letter-spacing: -0
   max-height: none;
   padding: 0;
   border: 0;
+  overflow: hidden;
   color: var(--ink);
-  background: var(--bg);
+  background: radial-gradient(#1d1f27, #050506 75%);
 }
 #reader[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.stage { display: flex; margin: 1rem 1rem 0; overflow: auto; container-type: size; outline: none; }
-.spread { --fit: min(100cqw, 100cqh * var(--shape)); display: flex; flex: none; width: var(--fit); height: calc(var(--fit) / var(--shape)); margin: auto; }
-.spread img { display: block; flex: 1; width: 0; height: 100%; background: #15151a; cursor: zoom-in; }
-.zoomed .spread { width: calc(var(--fit) * 2.2); height: calc(var(--fit) * 2.2 / var(--shape)); }
-.zoomed img { cursor: zoom-out; }
+.stage { overflow: hidden; outline: none; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .controls {
   display: flex;
   align-items: center;
@@ -175,16 +173,18 @@ h3 { font-weight: 600; font-size: 1.05rem; line-height: 1.45; letter-spacing: -0
   padding: 0.5rem 1rem max(0.5rem, env(safe-area-inset-bottom, 0px));
   font-size: 0.875rem;
 }
-.controls p { flex: 1; text-align: center; line-height: 1.35; color: var(--muted); }
+.controls p { flex: 0 1 26rem; text-align: center; line-height: 1.35; color: #c3c8d1; }
+.controls input { flex: 1; margin: 0 1rem; height: 2.75rem; accent-color: var(--g2); cursor: pointer; }
+.controls span { display: flex; }
 .controls button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.7rem; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .controls button:hover, .controls button[aria-pressed="true"] { background: #ffffff14; }
-.controls button:disabled { opacity: 0.3; cursor: default; background: none; }
-
-/* Upright screens stack the two pages of a spread, so the text stays readable */
-@media (orientation: portrait) {
-  .spread:has(img + img) { --fit: 100cqw; flex-direction: column; gap: 0.5rem; height: auto; }
-  .zoomed .spread:has(img + img) { height: auto; }
-  .spread:has(img + img) img { flex: none; width: 100%; height: auto; aspect-ratio: 612 / 792; }
+.controls button:disabled { opacity: 0.35; cursor: default; background: none; }
+[data-state="open"] .when-closed, [data-state="closed"] .when-open { display: none; }
+@media (max-width: 60rem) {
+  .controls { flex-wrap: wrap; justify-content: center; }
+  .controls p { flex: 1; min-height: 2.7em; display: grid; place-content: center; }
+  .controls input { flex: 1 0 100%; order: 1; margin: 0; }
+  .controls span, .controls [data-do="exit"] { order: 2; }
 }
 
 .js .panel { display: none; }
@@ -241,5 +241,4 @@ h3 { font-weight: 600; font-size: 1.05rem; line-height: 1.45; letter-spacing: -0
 @media (prefers-reduced-motion: reduce) {
   .js .panel.on { animation: none; }
   .js #home { transition: none; }
-  .book img { transition: none; }
 }
