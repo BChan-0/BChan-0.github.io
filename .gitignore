@@ -1,0 +1,5 @@
+# Phone originals: they carry location data, so only the web copies are published
+art/portfolio/**/IMG_*
+*.heic
+*.HEIC
+.DS_Store

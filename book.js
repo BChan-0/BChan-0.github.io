@@ -3,10 +3,10 @@
   const PAGE = { w: 8.5, h: 11 }, BOARD = { w: 8.75, h: 11.25, thick: 0.1 };
   const SPINE = 0.57, BLOCK = 0.36, LEAVES = 64; // 128 pages, two to a leaf
   const TURN = 0.75; // seconds to turn a page
-  const BLURRED = '7-27 30 37 39 44 45 48 54 55 58 63 66-73 92-103 106-119 126-127'; // only blurred copies of these exist
+  const BLURRED = '7-27 30 37 39 44 45 48 54 55 58 63 66-73 92-103 106-119 126-127'; // only blurred copies
   const TITLES = {
     1: 'Title page', 2: 'Table of contents', 3: 'Table of contents', 4: 'Introduction', 5: 'Introduction', 6: 'Portraits',
-    28: 'Clubs', 29: 'Clubs', 31: 'Ambassadors', 32: 'AI Society (design by Anirudh Mazumder)', 33: 'Ballot', 34: 'CSO', 35: 'Docked',
+    28: 'Clubs', 29: 'Clubs', 31: 'Ambassadors', 32: 'AI Society (I actually made this as a joke)', 33: 'Ballot', 34: 'CSO', 35: 'Docked',
     36: 'Driving Tomorrow', 38: 'Gambit', 40: 'HOPE', 41: 'Ignite', 42: 'Jazz Band', 43: 'JETS', 46: 'Naturally', 47: 'pROfiLE',
     49: 'Quiz Bowl', 50: 'Replay', 51: 'Research Organization', 52: 'Sports Club', 53: 'TAMSformers', 56: 'TAMS Culinary Society',
     57: 'TAMS Medical Society', 59: 'VIBE', 60: 'Move-In Day', 61: 'Move-In Day', 62: 'Frog Night', 64: 'Casino Night', 65: 'Casino Night',
@@ -21,7 +21,6 @@
   }));
 
   const box = document.querySelector('.book');
-  const opener = document.getElementById('open-book');
   const reader = document.getElementById('reader');
   const stage = reader.querySelector('.stage');
   const caption = reader.querySelector('p');
@@ -30,8 +29,10 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const start = async () => {
-    const T = await import('./vendor/three.min.js');
-    const canvas = document.createElement('canvas');
+    const T = await import('./vendor/three.min.js?v=2');
+    const hand = document.createElement('div'), canvas = document.createElement('canvas');
+    hand.className = 'hand';
+    hand.append(canvas);
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(18, 1, 1, 400);
@@ -70,7 +71,7 @@
     const pictures = new Map(), LIMIT = 24;
     const picture = src => {
       let entry = pictures.get(src);
-      if (entry) pictures.delete(src); // moves it to the newest end
+      if (entry) pictures.delete(src); // moves to the newest end
       else {
         entry = { map: null };
         const img = new Image();
@@ -298,8 +299,23 @@
     const distance = zoom => {
       const open = 1 - fold / CLOSED;
       const askew = open * smooth(0.12, 1, q.angleTo(FLAT));
-      const fitW = mix(mix(11.8, 18.7, open), 9.5, eye.near) + askew * 2.5, fitH = mix(13.4, 12, open) + askew * 5;
+      const shut = Math.max(11.8, 14.8 * w / innerWidth); // corner to corner, the closed book needs 14.8
+      const fitW = mix(mix(shut, 18.7, open), 9.5, eye.near) + askew * 2.5, fitH = mix(full ? 14.8 : 13.4, 12, open) + askew * 5;
       return Math.max(fitH, fitW / (w / h)) / (2 * Math.tan(camera.fov * Math.PI / 360)) / zoom;
+    };
+    // Keeps the skip arrows on the outer edges of the pages, however the book is turned
+    const pins = [button('back-skip'), button('skip')], spot3 = new T.Vector3();
+    const pin = () => {
+      const seen = full && fold < 0.15 && spot3.set(0, 0, 1).applyQuaternion(q).z > 0.3;
+      const one = eye.near > 0.5; // upright screens show a single page
+      pins.forEach((b, i) => {
+        if (!b) return;
+        b.classList.toggle('seen', seen);
+        if (!seen) return;
+        const x = one ? (side ? 1 : -1) * 4.45 + (i ? 3.4 : -3.4) : i ? 7.8 : -7.8;
+        bound.localToWorld(spot3.set(x, 0, 0.55)).project(camera);
+        b.style.transform = `translate(-50%, -50%) translate(${(spot3.x + 1) / 2 * w}px, ${(1 - spot3.y) / 2 * h}px)`;
+      });
     };
     let awake = false, last = 0;
     const wake = () => { if (!awake) { awake = true; last = 0; requestAnimationFrame(draw); } };
@@ -332,6 +348,7 @@
       camera.far = d + 20;
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
+      pin();
       if (busy || sliding) requestAnimationFrame(draw); else awake = false;
     };
     let stale = true;
@@ -345,12 +362,17 @@
     };
 
     const resize = () => {
-      const r = canvas.parentNode.getBoundingClientRect();
+      const r = hand.getBoundingClientRect();
       if (!r.width || !r.height) return;
       w = r.width;
       h = r.height;
+      const over = full ? 0 : Math.ceil(Math.max(w, h) * 0.2);
+      const aside = Math.max(0, Math.min(over, Math.floor(Math.min(r.left, box.closest('.panel').clientWidth - r.right)))); // in the screen
+      const W = w + 2 * aside, H = h + 2 * over;
       camera.aspect = w / h;
-      renderer.setSize(w, h, false);
+      camera.setViewOffset(w, h, -aside, -over, W, H);
+      renderer.setSize(W, H, false);
+      Object.assign(canvas.style, { left: `${-aside}px`, top: `${-over}px`, width: `${W}px`, height: `${H}px` });
       refresh();
       wake();
     };
@@ -358,8 +380,24 @@
     new ResizeObserver(resize).observe(stage);
 
     /* ---- Moving through the book ---- */
+    // The nearest spread that way with something to see, if there's a long blurred stretch in between
+    const clear = n => n > 0 && n <= LEAVES * 2 && !blurred.has(n);
+    const past = way => {
+      let n = at + way;
+      while (n >= 0 && n <= LEAVES && !clear(2 * n) && !clear(2 * n + 1)) n += way;
+      const skipped = Math.abs(n - at) - 1, inside = !clear(2 * at) && !clear(2 * at + 1);
+      if (!isOpen() || n < 0 || n > LEAVES || skipped < (inside ? 1 : 2)) return null;
+      const odd = way > 0 ? !clear(2 * n) : clear(2 * n + 1); // which page of that spread comes first
+      return { n, side: odd ? 1 : 0, page: 2 * n + (odd ? 1 : 0) };
+    };
+    const skip = way => {
+      const to = past(way);
+      if (!to) return;
+      side = to.side;
+      go(to.n);
+    };
     const refresh = () => {
-      const facing = new T.Vector3(-1, 0, 0).applyQuaternion(qTo).z; // the front cover's direction: 1 is towards you
+      const facing = new T.Vector3(-1, 0, 0).applyQuaternion(qTo).z; // the front cover's direction: 1 is towards screen
       if (!isOpen()) face = facing < -0.01 ? 'back' : 'front';
       reader.dataset.state = isOpen() ? 'open' : 'closed';
       const pages = [2 * at, 2 * at + 1].filter(n => n > 0 && n <= LEAVES * 2 && !(upright() && isFlat() && n % 2 !== side));
@@ -371,9 +409,18 @@
       slider.setAttribute('aria-valuetext', text);
       button('prev').disabled = !isOpen() && face === 'front';
       button('next').disabled = !isOpen() && face === 'back';
+      for (const [name, way] of [['back-skip', -1], ['skip', 1]]) {
+        const b = button(name), to = past(way);
+        if (!b) continue;
+        b.disabled = !to;
+        if (!to) continue;
+        b.textContent = way > 0 ? `${to.page} »` : `« ${to.page}`;
+        b.setAttribute('aria-label', `Skip the blurred pages to page ${to.page}`);
+        b.title = `Skip to page ${to.page}`;
+      }
       button('straighten').disabled = isFlat() && eyeTo.zoom === 1;
       button('zoom').setAttribute('aria-pressed', eyeTo.zoom > 1.05);
-      canvas.style.cursor = !isOpen() ? 'grab' : isFlat() && eyeTo.zoom <= 1.05 ? 'pointer' : 'grab';
+      hand.style.cursor = !isOpen() ? 'grab' : isFlat() && eyeTo.zoom <= 1.05 ? 'pointer' : 'grab';
     };
     const center = () => { eyeTo.zoom = 1; eyeTo.x = eyeTo.y = 0; };
     const go = (n, jump) => {
@@ -431,38 +478,50 @@
       wake();
     };
 
+    // opens book
+    const label = () => {
+      hand.tabIndex = full ? -1 : 0;
+      hand.setAttribute('role', full ? 'presentation' : 'button');
+      hand.setAttribute('aria-label', full ? '' : 'Open the yearbook');
+    };
     const enter = () => {
       if (full) return;
       reader.showModal();
       full = true;
-      stage.append(canvas);
+      label();
+      stage.append(hand);
       stage.focus();
       resize();
       openUp();
     };
     reader.addEventListener('close', () => {
       full = false;
-      box.append(canvas);
+      box.append(hand);
       if (turn) { turn = null; stale = true; }
       shut(at === LEAVES ? 'back' : 'front');
       resize();
-      opener.focus({ preventScroll: true });
+      label();
+      hand.focus({ preventScroll: true });
     });
-    opener.addEventListener('click', enter);
+    hand.addEventListener('keydown', e => {
+      if (full || e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      enter();
+    });
 
     /* ---- Mouse and touch ---- */
     const held = new Map();
     let press = null, pinch = null;
-    const spot = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.x) / w * 2 - 1, 1 - (e.clientY - r.y) / h * 2]; };
-    canvas.addEventListener('pointerdown', e => {
+    const spot = e => { const r = hand.getBoundingClientRect(); return [(e.clientX - r.x) / w * 2 - 1, 1 - (e.clientY - r.y) / h * 2]; };
+    hand.addEventListener('pointerdown', e => {
       e.stopPropagation(); // no ripples from here
       if (full) e.preventDefault();
-      canvas.setPointerCapture(e.pointerId);
+      hand.setPointerCapture(e.pointerId);
       held.set(e.pointerId, e);
       if (held.size === 1) press = { x: e.clientX, y: e.clientY, time: e.timeStamp, moved: false, flat: isFlat(), pan: full && (e.button || e.shiftKey || isFlat() && eyeTo.zoom > 1.05) };
       else { press && (press.moved = true); pinch = null; }
     });
-    canvas.addEventListener('pointermove', e => {
+    hand.addEventListener('pointermove', e => {
       const was = held.get(e.pointerId);
       if (!was) return;
       held.set(e.pointerId, e);
@@ -478,14 +537,14 @@
       if (held.size > 1 || !press) return;
       if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
       press.moved = true;
-      canvas.style.cursor = 'grabbing';
+      hand.style.cursor = 'grabbing';
       const dx = e.clientX - was.clientX, dy = e.clientY - was.clientY;
       if (press.pan) pan(dx, dy);
       else {
         const rate = 2.8 / Math.min(w, h), r = spin(dx * rate, dy * rate);
         if (r) q.premultiply(r).normalize();
         refresh();
-        canvas.style.cursor = 'grabbing';
+        hand.style.cursor = 'grabbing';
         wake();
       }
     });
@@ -500,7 +559,7 @@
         if (!full) return enter();
         if (!isOpen()) return openUp();
         if (!isFlat()) { qTo.copy(FLAT); center(); refresh(); return wake(); }
-        return e.clientX - canvas.getBoundingClientRect().x < w / 2 ? prev() : next();
+        return e.clientX - hand.getBoundingClientRect().x < w / 2 ? prev() : next();
       }
       if (!p.pan && isOpen()) {
         const swipe = e.pointerType === 'touch' && p.flat && e.timeStamp - p.time < 350 && Math.abs(dx) > 40 && Math.abs(dx) > 2 * Math.abs(dy);
@@ -510,10 +569,10 @@
       refresh();
       wake();
     };
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointercancel', release);
-    canvas.addEventListener('contextmenu', e => { if (full) e.preventDefault(); });
-    canvas.addEventListener('wheel', e => {
+    hand.addEventListener('pointerup', release);
+    hand.addEventListener('pointercancel', release);
+    hand.addEventListener('contextmenu', e => { if (full) e.preventDefault(); });
+    hand.addEventListener('wheel', e => {
       if (!full) return;
       e.preventDefault();
       zoomTo(eyeTo.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), ...spot(e));
@@ -522,6 +581,8 @@
     /* ---- Buttons and keys ---- */
     const act = {
       prev, next,
+      skip: () => skip(1),
+      'back-skip': () => skip(-1),
       front: () => qTo.copy(VIEWS.front),
       spine: () => qTo.copy(VIEWS.spine),
       back: () => qTo.copy(VIEWS.back),
@@ -557,12 +618,11 @@
     reader.addEventListener('pointerdown', e => e.stopPropagation());
     addEventListener('hashchange', () => { if (reader.open) reader.close(); });
 
-    canvas.setAttribute('aria-hidden', 'true');
-    box.replaceChildren(canvas);
+    label();
+    box.replaceChildren(hand);
     box.classList.add('ready');
     dress();
     resize();
-    opener.hidden = false;
   };
 
   const watch = new IntersectionObserver(seen => {
@@ -571,7 +631,7 @@
     start().catch(error => {
       console.error(error);
       const note = document.getElementById('book-note');
-      note.textContent = location.protocol === 'file:' ? 'The 3D book needs a web server: run python3 -m http.server in this folder, then open localhost:8000.' : 'The 3D book could not load in this browser.';
+      if (note) note.textContent = location.protocol === 'file:' ? 'The 3D book needs a web server: run python3 -m http.server in this folder, then open localhost:8000.' : 'The 3D book could not load in this browser.';
     });
   });
   watch.observe(box);
