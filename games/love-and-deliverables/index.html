@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HURCG: Love &amp; Deliverables</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #f2f3f5; font: 0.9rem/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+    #game { display: block; width: 100%; height: 100%; outline: none; }
+    #wait { position: fixed; inset: 0; display: grid; place-content: center; gap: 0.9rem; padding: 1rem; text-align: center; }
+    #wait progress { width: min(16rem, 70vw); height: 0.5rem; margin: auto; accent-color: #a88cff; }
+    #wait[hidden], #next[hidden] { display: none; }
+    a { color: #8fbcff; }
+    #next { position: fixed; right: 0.6rem; top: 0.6rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #ffffff66; border-radius: 999px; background: #0e0e11cc; color: inherit; font: inherit; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="0" aria-label="HURCG: Love &amp; Deliverables, a visual novel. Press space to continue."></canvas>
+  <div id="wait" role="status"><span>Loading the game…</span><progress max="1" value="0"></progress></div>
+  <button id="next" type="button" hidden>Next ▸</button>
+  <script>
+    const VERSION = '1'; // raise when Build changes
+    const canvas = document.getElementById('game'), wait = document.getElementById('wait'), next = document.getElementById('next');
+    const file = name => `Build/${name}?v=${VERSION}`;
+    const fail = () => {
+      wait.hidden = false;
+      wait.innerHTML = 'The game couldn’t load in this browser.<a href="https://www.youtube.com/watch?v=epm5SKgB7LU" target="_blank" rel="noopener">Watch the video demo instead</a>';
+    };
+    const script = document.createElement('script');
+    script.src = file('game.loader.js');
+    script.onerror = fail;
+    script.onload = () => createUnityInstance(canvas, {
+      dataUrl: file('game.data.unityweb'),
+      frameworkUrl: file('game.framework.js.unityweb'),
+      codeUrl: file('game.wasm.unityweb'),
+      companyName: 'Bonnie Chan',
+      productName: 'HURCG: Love & Deliverables',
+      productVersion: VERSION,
+      devicePixelRatio: Math.min(devicePixelRatio, 2),
+    }, done => { wait.querySelector('progress').value = done; }).then(() => {
+      wait.hidden = true;
+      canvas.focus();
+      next.hidden = !matchMedia('(pointer: coarse)').matches;
+    }, fail);
+    document.body.append(script);
+
+    // space bar for touchscreens
+    next.addEventListener('click', () => {
+      const space = type => canvas.dispatchEvent(new KeyboardEvent(type, { key: ' ', code: 'Space', keyCode: 32, which: 32, bubbles: true, cancelable: true }));
+      space('keydown');
+      setTimeout(space, 60, 'keyup');
+    });
+    addEventListener('focus', () => canvas.focus()); // keys go to the game
+    addEventListener('keydown', e => { if (e.code === 'Space') e.preventDefault(); });
+  </script>
+</body>
+</html>

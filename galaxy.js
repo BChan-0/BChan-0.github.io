@@ -8,33 +8,29 @@ const SUS = { cells: 3, speed: 45, turn: 0.4, wait: [4, 12], color: '#ff2b3a' };
 const RAMP = '··::+*oO%#@';   // dim to bright
 
 const SECTIONS = {
-  art: { chars: '*~%&', hue: [0, 0.55], draw(c) {
-    c.beginPath(); c.ellipse(50, 50, 46, 38, -0.2, 0, 7); c.fill();
-    c.globalCompositeOperation = 'destination-out';
-    for (const [x, y, r] of [[28, 42, 8], [46, 28, 8], [68, 31, 8], [66, 66, 12]]) {
-      c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  art: { chars: '', hue: [0, 0.55], size: 2, photo: 'art/crane.png?v=4' },
+  projects: { chars: '', hue: [0.55, 1], size: 2, photo: 'art/clawd.png' },
+  // Harvard Product Lab logo
+  work: { chars: '01+$', hue: [0.4, 1], size: 1.8, draw(c) {
+    c.translate(2, 0); c.lineWidth = 2.8; c.beginPath();
+    c.moveTo(47, 11.5); c.bezierCurveTo(33, 11, 23, 21, 23, 35); c.bezierCurveTo(24, 55, 35, 60, 35, 74.5);
+    c.lineTo(47, 74.5); c.lineTo(47, 32);
+    c.moveTo(40, 44); c.lineTo(40, 61.5); c.lineTo(47, 61.5);
+    c.moveTo(66, 74.5); c.lineTo(53.5, 74.5); c.lineTo(53.5, 11.5); c.lineTo(59, 11.5);
+    c.bezierCurveTo(80, 11.5, 80, 42, 59, 42); c.lineTo(53.5, 42);
+    c.moveTo(62, 80); c.lineTo(38, 80); c.lineTo(38, 85); c.lineTo(61, 85); c.lineTo(61, 90); c.lineTo(40, 90);
+    c.lineTo(50, 98.5); c.lineTo(58, 93);
+    for (const [x, y, r] of [[47, 28.5, 3], [40, 40.5, 3]]) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); }
+    for (let k = 0; k < 9; k++) {
+      const a = 2.6 + k * 0.26, x = Math.cos(a), y = Math.sin(a);
+      c.moveTo(47 + x * 30, 34 + y * 28); c.lineTo(47 + x * 36, 34 + y * 33);
     }
+    c.stroke();
   } },
-  projects: { chars: '{}<>/;=', hue: [0.55, 1], draw(c) {
-    c.lineWidth = 11; c.beginPath();
-    c.moveTo(30, 22); c.lineTo(7, 50); c.lineTo(30, 78);
-    c.moveTo(70, 22); c.lineTo(93, 50); c.lineTo(70, 78);
-    c.moveTo(59, 14); c.lineTo(41, 86); c.stroke();
-  } },
-  clubs: { chars: '[]#=', hue: [0.3, 0.85], draw(c) {
-    c.lineWidth = 8; c.strokeRect(8, 16, 84, 68); c.fillRect(8, 16, 84, 17);
-    c.fillRect(22, 45, 24, 26); c.fillRect(56, 45, 23, 8); c.fillRect(56, 62, 23, 8);
-  } },
-  work: { chars: '01+$', hue: [0.4, 1], draw(c) {
-    c.lineWidth = 8; c.strokeRect(35, 14, 30, 20); c.fillRect(6, 30, 88, 56);
-    c.clearRect(6, 53, 36, 6); c.clearRect(58, 53, 36, 6);
-  } },
-  about: { chars: '@hi!', hue: [0.1, 0.8], draw(c) {
-    c.beginPath(); c.arc(50, 30, 20, 0, 7); c.fill();
-    c.beginPath(); c.ellipse(50, 92, 42, 36, 0, Math.PI, 0); c.fill();
-  } },
+  fun: { chars: '', hue: [0.2, 0.9], size: 2, photo: 'art/snorlax.png?v=2' },
+  me: { chars: '', hue: [0.1, 0.8], size: 2, photo: 'art/me.png?v=2' },
 };
-const ALIASES = { code: 'projects', novel: 'projects', education: 'about', contact: 'about' }; // old links
+const ALIASES = { code: 'projects', novel: 'projects', education: 'me', contact: 'me' }; // old links
 
 /* ---- Setup ---- */
 const $ = s => document.querySelector(s);
@@ -44,20 +40,60 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const mix = (a, b, t) => a + (b - a) * t;
 
-const S = 64; // picture resolution
+const S = 160; // picture resolution
+
+// Menu icons, from the same pictures
+for (const a of document.querySelectorAll('#bar a')) {
+  const back = a.classList.contains('back'), words = a.textContent.replace('←', '').trim();
+  const icon = back ? document.createElement('span') : Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+  if (back) icon.textContent = '←';
+  icon.className = 'icon';
+  icon.setAttribute('aria-hidden', 'true');
+  a.replaceChildren(icon, Object.assign(document.createElement('span'), { className: 'name', textContent: words }));
+}
+const HEAD = new Path2D('M0 0H160V100L124 104L120 116L112 129L99 140L88 145L77 145.5L66 142L54 133L45 120L40 108L36 100L0 92Z'); // no neck
+function addIcon(id, from, tone) {
+  const to = $(`#bar a[href="#${id}"] canvas`).getContext('2d'), p = from.getImageData(0, 0, S, S);
+  let l = S, r = 0, t = S, b = 0;
+  for (let k = 0; k < S * S; k++) {
+    const x = k % S, y = k / S | 0;
+    if (id === 'me' && !to.isPointInPath(HEAD, x, y)) p.data[k * 4 + 3] = 0;
+    if (p.data[k * 4 + 3] > 99) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+    if (tone) p.data[k * 4 + 3] *= smooth(0.1, 0.85, tone[k]);
+    p.data[k * 4] = p.data[k * 4 + 1] = p.data[k * 4 + 2] = 255;
+  }
+  const sheet = Object.assign(document.createElement('canvas'), { width: S, height: S });
+  sheet.getContext('2d').putImageData(p, 0, 0);
+  const size = Math.max(r - l, b - t) + 6, x = (l + r - size) / 2, y = (t + b - size) / 2;
+  to.imageSmoothingQuality = 'high';
+  for (const [dx, dy] of tone ? [[0, 0]] : [[-1, 0], [1, 0], [0, -1], [0, 1]]) to.drawImage(sheet, x + dx, y + dy, size, size, 0, 0, 64, 64);
+}
 const nodes = Object.entries(SECTIONS).map(([id, s], i, all) => {
   const c = Object.assign(document.createElement('canvas'), { width: S, height: S })
     .getContext('2d', { willReadFrequently: true });
   c.scale(S / 100, S / 100);
   c.lineCap = c.lineJoin = 'round';
-  s.draw(c);
+  s.draw?.(c);
+  if (s.draw) addIcon(id, c);
   const px = c.getImageData(0, 0, S, S).data;
-  return {
+  const node = {
     id, ...s,
     mask: Float32Array.from({ length: S * S }, (_, k) => px[k * 4 + 3] / 255),
     angle: i / all.length * Math.PI * 2, orbit: i % 2 ? 0.8 : 0.72,
     link: $(`#orbit a[href="#${id}"]`), heat: 0, x: 0, y: 0, r: 0,
   };
+  if (s.photo) {
+    const img = new Image();
+    img.onload = () => {
+      c.drawImage(img, 0, 0, 100, 100);
+      const p = c.getImageData(0, 0, S, S).data;
+      node.tone = Float32Array.from({ length: S * S }, (_, k) => p[k * 4] / 255);
+      node.mask = Float32Array.from({ length: S * S }, (_, k) => p[k * 4 + 3] / 255);
+      addIcon(id, c, node.tone);
+    };
+    img.src = s.photo;
+  }
+  return node;
 });
 
 // Every character in every color
@@ -340,17 +376,23 @@ const frame = now => {
         if (q > 2.2) continue;
         const dist = Math.sqrt(q), h = n.heat;
         const blob = Math.exp(-q * 2.2) * (0.75 + 0.35 * n2) * (1 - h);
-        const mx = (dx / 1.36 + 0.5) * S | 0, my = (dy / 1.36 + 0.5) * S | 0;
-        const pic = mx >= 0 && my >= 0 && mx < S && my < S ? n.mask[my * S + mx] * h : 0;
+        const mx = (dx / n.size + 0.5) * S | 0, my = (dy / n.size + 0.5) * S | 0;
+        const pic = !(n.photo && dist > 0.98) && mx >= 0 && my >= 0 && mx < S && my < S ? n.mask[my * S + mx] * h : 0;
         const ring = Math.max(0, 1 - Math.abs(dist - 1.04) * 14) * 0.5 * h;
         const e = Math.max(blob, pic, ring) * n.fade;
         const inside = 1 - smooth(0.95, 1.4, dist);
         d *= 1 - mix(0.8, 0.88, h) * n.fade * inside;
         hush = Math.min(hush, 1 - h * inside);
-        if (e > d) {
+        if (n.tone && pic > 0.4) {
+          const s = Math.max(1, Math.round(cw / n.r * S / 4)); // half a character
+          let tone = 0;
+          for (const y of [my - s, my + s]) for (const x of [mx - s, mx + s]) tone += n.tone[clamp(y, 0, S - 1) * S + clamp(x, 0, S - 1)] / 4;
+          d = mix(d, 0.05 + 0.95 * tone, h * n.fade);
+          hue = mix(n.hue[0], n.hue[1], clamp(0.5 + (dx + dy) * 0.45, 0, 1));
+        } else if (e > d) {
           d = e;
           hue = mix(n.hue[0], n.hue[1], clamp(0.5 + (dx + dy) * 0.45, 0, 1));
-          if (pic > 0.4) {
+          if (pic > 0.4 && !n.photo) {
             glyph = n.set[(i + j * 3 + (time * 1.5 + seed * 8 | 0)) % n.set.length];
             d = 0.78 + 0.22 * Math.sin(time * 2 + dx * 3 - dy * 2);
           }

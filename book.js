@@ -303,7 +303,7 @@
       const fitW = mix(mix(shut, 18.7, open), 9.5, eye.near) + askew * 2.5, fitH = mix(full ? 14.8 : 13.4, 12, open) + askew * 5;
       return Math.max(fitH, fitW / (w / h)) / (2 * Math.tan(camera.fov * Math.PI / 360)) / zoom;
     };
-    // Keeps the skip arrows on the outer edges of the pages, however the book is turned
+    // skip arrows on the outer edges of the pages
     const pins = [button('back-skip'), button('skip')], spot3 = new T.Vector3();
     const pin = () => {
       const seen = full && fold < 0.15 && spot3.set(0, 0, 1).applyQuaternion(q).z > 0.3;
@@ -380,7 +380,6 @@
     new ResizeObserver(resize).observe(stage);
 
     /* ---- Moving through the book ---- */
-    // The nearest spread that way with something to see, if there's a long blurred stretch in between
     const clear = n => n > 0 && n <= LEAVES * 2 && !blurred.has(n);
     const past = way => {
       let n = at + way;

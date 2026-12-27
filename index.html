@@ -14,7 +14,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@700&text=%E0%B6%9E&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="icon" type="image/png" href="art/icon.png">
+  <link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
   <canvas id="sky" style="position:fixed;inset:0;width:100%;height:100%" aria-hidden="true"></canvas>
@@ -23,11 +24,11 @@
   <header id="home">
     <h1>Bonnie <br>Chan</h1>
     <nav id="orbit" aria-label="Sections">
-      <a href="#art"><span>Arts</span></a>
+      <a href="#me"><span>Me</span></a>
+      <a href="#work"><span>Serious Stuff</span></a>
       <a href="#projects"><span>Projects</span></a>
-      <a href="#clubs"><span>Student Orgs</span></a>
-      <a href="#work"><span>Work</span></a>
-      <a href="#about"><span>About</span></a>
+      <a href="#art"><span>Artsy Stuff</span></a>
+      <a href="#fun"><span>Funsies</span></a>
     </nav>
     <div class="base">
       <p class="lede">
@@ -45,25 +46,25 @@
   </header>
 
   <nav id="bar" aria-label="Jump to section">
-    <a href="#" class="back">← Galaxy</a>
-    <a href="#art">Arts</a>
+    <a href="#" class="back">← Home</a>
+    <a href="#me">Me</a>
+    <a href="#work">Serious Stuff</a>
     <a href="#projects">Projects</a>
-    <a href="#clubs">Student Orgs</a>
-    <a href="#work">Work</a>
-    <a href="#about">About</a>
+    <a href="#art">Artsy Stuff</a>
+    <a href="#fun">Funsies</a>
   </nav>
 
   <main>
     <section class="panel" id="art" aria-labelledby="art-h">
       <div class="col">
-        <h2 id="art-h" tabindex="-1">Arts</h2>
+        <h2 id="art-h" tabindex="-1">Artsy Stuff</h2>
         <h3>The Replay, Volume XV: ALIGN</h3>
         <p>
-          The 2024–25 yearbook of the Texas Academy of Mathematics and Science, directed by me. Portraits, spreads not wholly made by me, and my lazier pages are blurred.
+          My yearbook for the Texas Academy of Mathematics & Science. Portrait spreads, pages not designed only by me, and my lazier pages are all blurred. Thanks @Jacob Jing for writing words.
         </p>
         <div class="book"><img src="art/replay/cover.jpg" width="1563" height="980" loading="lazy" alt="The yearbook's cover, opened out: back, spine and front"></div>
         <p class="note" id="book-note">It spins! Click to open.</p>
-        <h3 class="works-title">Art Portfolio (I'm retired)</h3>
+        <h3 class="works-title">Doodles (retired due to lack of skill)</h3>
         <div class="works">
           <figure>
             <a href="art/portfolio/maturing.jpg"><img src="art/portfolio/small/maturing.jpg" width="720" height="900" loading="lazy" alt="“Maturing” Under a Pool Table"></a>
@@ -137,6 +138,18 @@
             <figcaption><span class="note">July 2022</span></figcaption>
           </figure>
         </div>
+
+        <h3 class="works-title">Dance</h3>
+        <p>
+          I'm not putting my dance stuff on this site. You might find some things
+          <a href="https://www.instagram.com/tams.vibe/">@TAMS VIBE</a> and
+          <a href="https://www.youtube.com/@HarvardUndergraduateAADT">@Harvard AADT</a>.
+        </p>
+        <h3 class="works-title">Music</h3>
+        <p>
+          My old trombone recordings are too chopped to make public. You can have my Spotify history, tho:
+        </p>
+        <div id="wrapped"></div>
       </div>
     </section>
 
@@ -145,35 +158,31 @@
         <h2 id="projects-h" tabindex="-1">Projects</h2>
         <ul class="list">
           <li>
+            <h3><a href="https://github.com/BChan-0/Love-and-Deliverables">Love and Deliverables</a></h3>
+            <p>A satirical visual novel parody made in Unity. The cool part is actually the Unity visual novel development interface built from scratch. It's like Percy Spencer studying radar but accidentally ending up with microwave ovens yk.</p>
+            <p class="note">C#, Unity</p>
+            <div class="try">
+              <button type="button" class="play" data-game="games/love-and-deliverables/" data-title="HURCG: Love &amp; Deliverables">▶ Play It!</button>
+              <p class="note">WIP: Sprites and Scenes may not load correctly in browser because I didn't properly anchor everything sorry</p>
+            </div>
+          </li>
+          <li>
+            <h3><a href="https://github.com/BChan-0/product-lab-react-transfer">Harvard Product Lab site</a></h3>
+            <p>Harvard student org's legacy website that I thought was bad so I remade the entire thing; still WIP, more changes coming soon.</p>
+            <p class="note">JavaScript, React</p>
+          </li>
+          <li>
             <h3><a href="https://github.com/valkey-io/valkey-ci-agent">Valkey CI agent</a></h3>
-            <p>Tools that write release notes and catch failing tests for the Valkey project.</p>
+            <p>Tools for generating release notes and catching failing tests for the Valkey project.</p>
             <p class="note">Python</p>
           </li>
           <li>
             <h3><a href="https://github.com/BChan-0/GenshinGachaData">Genshin gacha data</a></h3>
             <p>
-              A data science seminar I taught at the Harvard Summit for Young
+              Data I scraped for a data analytics seminar taught at the Harvard Summit for Young
               Leaders in China, using Genshin Impact game mechanics data to teach analysis.
             </p>
             <p class="note">Jupyter, Python</p>
-          </li>
-          <li>
-            <h3><a href="https://github.com/BChan-0/Love-and-Deliverables">Love and Deliverables</a></h3>
-            <p>A satirical visual novel parody made in Unity.</p>
-            <p class="note">C#, Unity</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="panel" id="clubs" aria-labelledby="clubs-h">
-      <div class="col">
-        <h2 id="clubs-h" tabindex="-1">Student Orgs</h2>
-        <ul class="list">
-          <li>
-            <h3><a href="https://github.com/BChan-0/product-lab-react-transfer">Harvard Product Lab site</a></h3>
-            <p>The Harvard Product Lab website, built in React.</p>
-            <p class="note">JavaScript, React</p>
           </li>
         </ul>
       </div>
@@ -181,45 +190,55 @@
 
     <section class="panel" id="work" aria-labelledby="work-h">
       <div class="col">
-        <h2 id="work-h" tabindex="-1">Work</h2>
+        <h2 id="work-h" tabindex="-1">Serious Stuff</h2>
         <ol class="list">
           <li>
             <p class="note">Summer 2026</p>
-            <h3>Software Development Engineer Intern, AWS ElastiCache</h3>
+            <h3>Software Development Engineer Intern (DB), AWS ElastiCache</h3>
             <p>
               Worked on Valkey, the open-source key-value database. Built a
-              release-notes generator and a test-failure detector, both open
+              release-notes generator and a test-failure triager, both open
               source in
               <a href="https://github.com/valkey-io/valkey-ci-agent">valkey-ci-agent</a>.
             </p>
           </li>
           <li>
-            <p class="note">2025 to now</p>
-            <h3>Executive Director, Harvard Product Lab (Prev: Director of Case Affairs)</h3>
-            <p>Restructuring and rebuilding from scratch; exciting things coming</p>
+            <p class="note">2025--</p>
+            <h3>Executive Director, Harvard Product Lab<br>Prev: Director of Case Affairs</h3>
+            <p>Restructuring and rebuilding Harvard's premier product management organization from scratch; exciting things coming</p>
           </li>
           <li>
-            <p class="note">2025 to now</p>
-            <h3>Chief Operations Officer, Harvard Data Analytics Group (Prev: Director of Education)</h3>
-            <p>Directed education and operations for Harvard's premier data consulting student org</p>
+            <p class="note">2025--</p>
+            <h3>Chief Operations Officer, Harvard Data Analytics Group<br>Prev: Director of Education</h3>
+            <p>Directing operations for Harvard's premier data consulting student org</p>
           </li>
           <li>
-            <p class="note">2023 to 2025</p>
-            <h3>Undergraduate research fellow, UNT Biomedical Engineering</h3>
+            <p class="note">2023 - 2025</p>
+            <h3>Undergraduate Research Fellow, UNT Biomedical Engineering</h3>
             <p>Soft robotics research in exploding juice, food packaging, and hair straighteners; side effect in prosthetics applications?</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="panel" id="about" aria-labelledby="about-h">
+    <section class="panel" id="fun" aria-labelledby="fun-h">
       <div class="col">
-        <h2 id="about-h" tabindex="-1">About</h2>
+        <h2 id="fun-h" tabindex="-1">Funsies</h2>
+        <h3>My Pokémon Cards Beat the S&P 500. Hire me @CitSec?</h3>
+        <p></p>
+        <div id="graph"></div>
+        <div id="cards"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="me" aria-labelledby="me-h">
+      <div class="col">
+        <h2 id="me-h" tabindex="-1">Bonnie Chan</h2>
         <ol class="list">
           <li>
             <p class="note">Class of 2029</p>
             <h3>Harvard College</h3>
-            <p>computer science, data analytics in sociology, economics (in that order)</p>
+            <p>computer science, data analytics in sociology, economics<br> (in that order)</p>
           </li>
           <li>
             <p class="note">Class of 2025</p>
@@ -230,8 +249,8 @@
             <h3>Contact</h3>
             <p>
               The fastest way to reach me is
-              <a href="mailto:bonniechan@college.harvard.edu">bonniechan@college.harvard.edu</a>.
-              I'm also on
+              <a href="mailto:bonniechan@college.harvard.edu">bonniechan@college.harvard.edu</a>.<br>
+              I also exist on
               <a href="https://www.linkedin.com/in/bonnie-chan-261aa3289">LinkedIn</a>
               and <a href="https://github.com/BChan-0">GitHub</a>.
             </p>
@@ -278,9 +297,13 @@
     </div>
   </dialog>
 
-  <script src="galaxy.js?v=7"></script>
+  <script src="galaxy.js?v=27"></script>
   <script src="book.js?v=8"></script>
   <script src="gallery.js?v=4"></script>
   <script src="model.js?v=6"></script>
+  <script src="music.js?v=4"></script>
+  <script src="window.js?v=1"></script>
+  <script src="cards.js?v=8"></script>
+  <script src="graph.js?v=3"></script>
 </body>
 </html>

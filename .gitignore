@@ -3,3 +3,7 @@ art/portfolio/**/IMG_*
 *.heic
 *.HEIC
 .DS_Store
+# Raw phone videos
+*.mov
+*.MOV
+__pycache__/
