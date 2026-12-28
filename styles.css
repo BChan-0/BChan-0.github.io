@@ -40,6 +40,7 @@ a.quiet { color: inherit; text-decoration: none; }
 a.quiet:hover, a.quiet:focus-visible { color: transparent; background: var(--gradient); -webkit-background-clip: text; background-clip: text; }
 a.lit { color: transparent; background: var(--gradient); -webkit-background-clip: text; background-clip: text; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--g3); outline-offset: 4px; border-radius: 6px; }
+.keys button:focus-visible, #orbit a:focus-visible, #bar a:focus-visible, .book .hand:focus-visible, figure > a:focus-visible, .cards a:focus-visible, .graph button:focus-visible, .lines:focus-visible, .tv a:focus-visible, canvas:focus-visible { outline: none; } /* plain buttons and links keep the ring */
 h2:focus { outline: none; }
 
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; }
