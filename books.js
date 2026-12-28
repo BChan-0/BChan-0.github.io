@@ -158,6 +158,7 @@
   };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const LITE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700; // phones run out of memory
   const BOOKS = SHELVES.flat();
   for (const b of BOOKS) {
     b.cover = Object.assign(new Image(), { alt: '' });
@@ -165,7 +166,13 @@
     if (b.side) b.side = new Image(); // real spine
   }
 
+  let busy = 0;
+  const turn = () => new Promise(go => { const next = () => busy < 4 ? (busy++, go()) : setTimeout(next, 30); next(); }); // a few at a time
   const fetched = async (img, src) => { // retries
+    await turn();
+    try { return await pulled(img, src); } finally { busy--; }
+  };
+  const pulled = async (img, src) => {
     for (let n = 0; n < 4; n++) {
       img.src = n ? `${src}?again=${n}` : src;
       try { return await img.decode(); } catch { await new Promise(done => setTimeout(done, 300 * (n + 1))); }
@@ -238,13 +245,13 @@
     const [T] = await Promise.all([import('./vendor/three.min.js?v=3'), ...BOOKS.map(b => fetched(b.cover, b.file)), ...BOOKS.filter(b => b.side).map(b => fetched(b.side, b.file.replace('.jpg', '-spine.jpg'))),
       ...BOOKS.filter(b => b.down && b.back).map(b => fetched(b.behind = new Image(), b.file.replace('.jpg', '-back.jpg')))]);
     const renderer = new T.WebGLRenderer({ canvas: view, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(20, 1, 1, 900);
     camera.layers.enable(1);
     const sun = new T.DirectionalLight('#fff1dd', 2.7), fill = new T.DirectionalLight('#f3f1ff', 1.5), sky = new T.HemisphereLight('#eef1ff', '#6b5040', 0.5); // sun from the upper left throws the shadows, fill lights the covers
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(LITE ? 1024 : 4096, LITE ? 1024 : 4096);
     sun.shadow.normalBias = 0.05;
     sun.shadow.bias = -0.0006;
     sun.shadow.radius = 6;
@@ -326,7 +333,7 @@
     sheetMap.wrapS = litMap.wrapS = T.RepeatWrapping;
     const clear = new T.MeshLambertMaterial({ map: sheetMap, emissive: '#ffffff', emissiveMap: litMap, transparent: true, depthWrite: false, side: T.DoubleSide });
     const cut = new T.MeshLambertMaterial({ color: '#e4f4ff', emissive: '#7ea4b8', transparent: true, opacity: 0.55, depthWrite: false, side: T.DoubleSide });
-    const shade = new T.ShadowMaterial({ opacity: 0.36, depthWrite: false }), sharp = Math.min(devicePixelRatio, 2);
+    const shade = new T.ShadowMaterial({ opacity: 0.36, depthWrite: false }), sharp = LITE ? 0.5 : Math.min(devicePixelRatio, 2);
     const GLOSS = {
       name: 'Gloss',
       uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
@@ -370,7 +377,7 @@
       for (let i = 0; i <= 5; i++) arc.push([r - r * Math.cos(i / 5 * Math.PI / 2), -r + r * Math.sin(i / 5 * Math.PI / 2)]);
       const line = [[0, -d], [0, -d / 2], ...arc, ...arc.map(([x, z]) => [t - x, z]).reverse(), [t, -d / 2], [t, -d]];
       const book = new T.Group();
-      book.add(wall(line, 0, h, new T.MeshLambertMaterial({ map: texture(jacket(b, DOTS, b.down && 'shelf')), side: T.DoubleSide })), box(0.06, t - 0.06, 0.12, h - 0.12, 0.14 - d, -0.12, paper, t));
+      book.add(wall(line, 0, h, new T.MeshLambertMaterial({ map: texture(jacket(b, LITE ? 16 : DOTS, b.down && 'shelf')), side: T.DoubleSide })), box(0.06, t - 0.06, 0.12, h - 0.12, 0.14 - d, -0.12, paper, t));
       // thin edge of the cover, top and bottom
       const inner = line.map(([x, z]) => [clamp(x, 0.07, t - 0.07), Math.min(z, -0.07)]), rim = new T.MeshLambertMaterial({ color: '#e9e5dc', side: T.DoubleSide });
       for (const y of [0.001, h - 0.001]) {
@@ -877,7 +884,7 @@
       along = Array.from({ length: STEPS + 1 }, (_, j) => PAGE.w * (j / STEPS) ** 1.7);
       REACH = PAGE.w + (SPINE - BLOCK) / 2 + ROOT;
 
-      const wrap = map(jacket(book, 60, true)), art = paint({ map: wrap }), card = paint({ color: '#e9e5dc' }), lining = paint({ color: '#f4f1ea' });
+      const wrap = map(jacket(book, LITE ? 36 : 60, true)), art = paint({ map: wrap }), card = paint({ color: '#e9e5dc' }), lining = paint({ color: '#f4f1ea' });
       const sheet = facing => {
         const mesh = surface((STEPS + 1) * 2, grid(STEPS, 1), Array((STEPS + 1) * 4).fill(0), paint({ color: '#fbf9f4', vertexColors: true }, facing));
         mesh.geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(along.flatMap(l => Array(6).fill(mix(0.7, 1, smooth(-0.2, 1, l))))), 3));
