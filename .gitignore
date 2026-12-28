@@ -7,3 +7,7 @@ art/portfolio/**/IMG_*
 *.mov
 *.MOV
 __pycache__/
+# Hidden Genshin tab: has my UID and inventory
+/genshin/
+/genshin.js
+/art/ship.png
