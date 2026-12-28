@@ -31,7 +31,7 @@ const SECTIONS = {
   fun: { chars: '', hue: [0.2, 0.9], size: 2, photo: 'art/snorlax.png?v=2' },
   me: { chars: '', hue: [0.1, 0.8], size: 2, photo: 'art/me.png?v=2' },
 };
-const ALIASES = { code: 'projects', novel: 'projects', education: 'me', contact: 'me', genshin: 'fun', books: 'fun' }; // old links and tabs
+const ALIASES = { code: 'projects', novel: 'projects', education: 'me', contact: 'me', genshin: 'fun', books: 'fun', pokemon: 'fun' }; // old links and tabs
 
 /* ---- Setup ---- */
 const $ = s => document.querySelector(s);

@@ -2,49 +2,129 @@
 (() => {
   const VIZ = 'VIZ Media', PLUS = n => ['MANGA Plus', `https://mangaplus.shueisha.co.jp/titles/${n}`];
   // size, spine, google preview
-  const SHELVES = [
+  const MANGA = b => ({ size: [19, 12.7, 1.8], manga: true, ...b }), TOON = b => ({ size: [19.8, 13.8, 2.1], ...b });
+  const SHELVES = [ // last book on a shelf shows its front
     [
       { id: 'hungry-tide', back: true, title: 'The Hungry Tide', author: 'Amitav Ghosh', year: 2004, size: [20.3, 13.3, 2.7], spine: ['#2b2422', '#d9c64a', 'serif'],
         google: '9780618711666', link: ['Mariner Books', 'https://www.harpercollins.com/products/the-hungry-tide-amitav-ghosh'],
         notes: [] },
-      { id: 'small-place', back: true, title: 'A Small Place', author: 'Jamaica Kincaid', year: 1988, size: [20.9, 13.9, 1.5], spine: ['#eeedcb', '#7d1f1d', 'serif'],
-        google: '9780374527075', link: ['Farrar, Straus and Giroux', 'https://us.macmillan.com/books/9780374527075/asmallplace'],
-        notes: [] },
-      { id: 'americanah', back: true, title: 'Americanah', author: 'Chimamanda Ngozi Adichie', year: 2013, size: [20.3, 13.2, 3.7], spine: ['#f1efe9', '#1d2b26', 'serif'],
+      { id: 'americanah', side: true, back: true, title: 'Americanah', author: 'Chimamanda Ngozi Adichie', year: 2013, size: [20.3, 13.2, 2.5], spine: ['#f1efe9', '#1d2b26', 'serif'],
         google: '9780307962126', link: ['Penguin Random House', 'https://www.penguinrandomhouse.com/books/isbn/9780307455925'],
         notes: [] },
-      { id: 'blame', back: true, title: 'BLAME!', author: 'Tsutomu Nihei', year: 1997, size: [20.8, 14.8, 2.9], spine: ['#f4f4f2', '#0b0b0b', 'heavy'], art: [0.3, 0.2, 0.36], manga: true, lean: 9,
-        link: ['Kodansha', 'https://www.penguinrandomhouse.com/books/isbn/9781942993773'],
+      { id: 'blame', side: true, back: true, title: 'BLAME!', author: 'Tsutomu Nihei', year: 1997, size: [20.8, 14.8, 2.9], spine: ['#f4f4f2', '#0b0b0b', 'heavy'], art: [0.3, 0.2, 0.36], manga: true,
+        plates: 4, free: ['Kodansha', 'https://kodansha.us/series/blame/#free-preview', 'preview'], link: ['Kodansha', 'https://kodansha.us/series/blame/'],
+        notes: [] },
+      { id: 'small-place', side: true, back: true, title: 'A Small Place', author: 'Jamaica Kincaid', year: 1988, size: [20.9, 13.9, 1.1], spine: ['#eeedcb', '#7d1f1d', 'serif'],
+        google: '9780374527075', link: ['Farrar, Straus and Giroux', 'https://us.macmillan.com/books/9780374527075/asmallplace'],
         notes: [] },
     ],
     [
-      { id: 'kagurabachi', back: true, title: 'Kagurabachi', author: 'Takeru Hokazono', year: 2023, spine: ['#0f0d0d', '#f2efe8', 'heavy'], art: [0.42, 0.3, 0.3], free: PLUS(100274), link: [VIZ, 'https://www.viz.com/kagurabachi'],
+      { id: 'haunted-peak', side: true, back: true, size: [19, 12.7, 1.9], title: 'Haunted Peak', author: 'Ryo Minenami', year: 2026, spine: ['#7c0f3c', '#f3e9d8', 'serif'], art: [0.4, 0.14, 0.36], free: PLUS(100728), link: ['Shueisha', 'https://mangaplus.shueisha.co.jp/titles/100728'],
         notes: [] },
-      { id: 'haunted-peak', back: true, title: 'Haunted Peak', author: 'Ryo Minenami', year: 2026, spine: ['#7c0f3c', '#f3e9d8', 'serif'], art: [0.4, 0.14, 0.36], free: PLUS(100728), link: ['Shueisha', 'https://mangaplus.shueisha.co.jp/titles/100728'],
+      { id: 'ichi', side: true, size: [19, 12.7, 1.5], back: true, title: 'Ichi the Witch', author: 'Osamu Nishi & Shiro Usazaki', year: 2024, spine: ['#b3161c', '#ffd23e', 'heavy'], art: [0.3, 0.38, 0.4], free: PLUS(100348), link: [VIZ, 'https://www.viz.com/ichi-the-witch'],
         notes: [] },
-      { id: 'ichi', back: true, title: 'Ichi the Witch', author: 'Osamu Nishi & Shiro Usazaki', year: 2024, spine: ['#b3161c', '#ffd23e', 'heavy'], art: [0.3, 0.38, 0.4], free: PLUS(100348), link: [VIZ, 'https://www.viz.com/ichi-the-witch'],
-        notes: [] },
-      { id: 'spy-family', back: true, title: 'Spy x Family', author: 'Tatsuya Endo', year: 2019, spine: ['#79a7a3', '#101414', 'heavy'], art: [0.44, 0.13, 0.32], free: PLUS(100056), link: [VIZ, 'https://www.viz.com/spy-x-family'],
+      { id: 'spy-family', side: true, size: [19, 12.7, 1.2], back: true, title: 'Spy x Family', author: 'Tatsuya Endo', year: 2019, spine: ['#79a7a3', '#101414', 'heavy'], art: [0.44, 0.13, 0.32], free: PLUS(100056), link: [VIZ, 'https://www.viz.com/spy-x-family'],
         notes: [] },
       { id: 'graykeith', title: 'Graykeith: Translator Daemonica', author: 'Natsuki Hokami', year: 2026, spine: ['#1d2a55', '#e9c766', 'serif'], art: [0.28, 0.3, 0.4], free: PLUS(100822), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/graykeith-translator-daemonica'],
         notes: [] },
-      { id: 'ruri', back: true, title: 'RuriDragon', author: 'Masaoki Shindo', year: 2022, spine: ['#f6f5f7', '#e0207c', 'heavy'], art: [0.3, 0.14, 0.4], lean: 10, google: '9781974753130', free: PLUS(100196), link: [VIZ, 'https://www.viz.com/ruridragon'],
+      { id: 'ruri', side: true, back: true, size: [19, 12.7, 1.7], title: 'RuriDragon', author: 'Masaoki Shindo', year: 2022, spine: ['#f6f5f7', '#e0207c', 'heavy'], art: [0.3, 0.14, 0.4], google: '9781974753130', free: PLUS(100196), link: [VIZ, 'https://www.viz.com/ruridragon'],
         notes: [] },
-      { id: 'bug-ego', title: 'Bug Ego', author: 'ONE & Kiyoto Shitara', year: 2023, spine: ['#0c4a50', '#d8e05a', 'heavy'], art: [0.05, 0.27, 0.42], lean: 10, free: PLUS(100394), link: [VIZ, 'https://www.viz.com/bug-ego'],
+      { id: 'bug-ego', side: true, back: true, size: [19, 12.7, 1.5], title: 'Bug Ego', author: 'ONE & Kiyoto Shitara', year: 2023, spine: ['#0c4a50', '#d8e05a', 'heavy'], art: [0.05, 0.27, 0.42], free: PLUS(100394), link: [VIZ, 'https://www.viz.com/bug-ego'],
         notes: [] },
-    ].map(b => ({ size: [19, 12.7, 2.1], manga: true, ...b })),
-    [ // stack, bottom to top
-      { id: 'unordinary', title: 'unOrdinary', author: 'uru-chan', year: 2016, size: [22.9, 15.2, 2.7], turn: 3, shift: 0, spine: ['#e8742c', '#ffffff', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/super-hero/unordinary/list?title_no=679'], link: ['HarperCollins', 'https://www.harpercollins.com/products/unordinary-volume-1-uru-chan'],
+      { id: 'mha', side: true, size: [19, 12.7, 1.5], back: true, title: 'My Hero Academia', author: 'Kohei Horikoshi', year: 2014, spine: ['#f3cf1d', '#c4161c', 'heavy'], art: [0.5, 0.25, 0.42], free: PLUS(100017), link: [VIZ, 'https://www.viz.com/my-hero-academia'],
         notes: [] },
-      { id: 'i-love-yoo', title: 'I Love Yoo', author: 'Quimchee', year: 2017, size: [22.9, 15.2, 2.5], turn: -7, shift: 1.9, spine: ['#f59a1c', '#2a0f12', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'], link: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'],
+      { id: 'aot', back: true, side: true, size: [19, 12.7, 1.7], title: 'Attack on Titan', author: 'Hajime Isayama', year: 2009, spine: ['#2b2f33', '#e9e4da', 'serif'], art: [0.3, 0.25, 0.5], link: ['Kodansha', 'https://www.penguinrandomhouse.com/books/isbn/9781612620244'],
         notes: [] },
-      { id: 'watf', title: 'The World After the Fall', author: 'singNsong', year: 2022, size: [21, 14.6, 2.4], turn: 6, shift: -0.6, spine: ['#31456b', '#eef2f8', 'serif'], free: ['WEBTOON', 'https://www.webtoons.com/en/action/the-world-after-the-fall/list?title_no=4011'], link: ['Yen Press', 'https://yenpress.com/series/the-world-after-the-fall'],
+      { id: 'haikyuu', side: true, back: true, size: [19, 12.7, 1.5], title: 'Haikyu!!', author: 'Haruichi Furudate', year: 2012, spine: ['#f7f5f1', '#ef7d1a', 'heavy'], art: [0.38, 0.12, 0.36], free: PLUS(100014), link: [VIZ, 'https://www.viz.com/haikyu'],
         notes: [] },
-      { id: 'orv', title: 'Omniscient Reader’s Viewpoint', author: 'singNsong', year: 2018, size: [20.6, 14.2, 2.3], turn: -11, shift: 1.6, spine: ['#101012', '#cfd0d6', 'serif'], google: '9798400903533', link: ['Yen Press', 'https://yenpress.com/series/omniscient-reader-s-viewpoint-novel'],
+      { id: 'vigilantes', side: true, size: [19, 12.7, 1.8], back: true, title: 'My Hero Academia: Vigilantes', author: 'Hideyuki Furuhashi & Betten Court', year: 2016, spine: ['#5b2a72', '#f0b429', 'heavy'], art: [0.28, 0.3, 0.42], free: PLUS(200035), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/my-hero-academia-vigilantes'],
         notes: [] },
+      { id: 'horimiya', side: true, back: true, size: [19, 12.7, 1.2], title: 'Horimiya', author: 'HERO & Daisuke Hagiwara', year: 2011, spine: ['#fbf9fa', '#d63f7c', 'serif'], art: [0.52, 0.12, 0.36], link: ['Yen Press', 'https://yenpress.com/series/horimiya'],
+        notes: [] },
+      { id: 'naruto', side: true, back: true, size: [19, 12.7, 1.3], title: 'Naruto', author: 'Masashi Kishimoto', year: 1999, spine: ['#f08a1c', '#1b2f7d', 'heavy'], art: [0.4, 0.18, 0.36], free: PLUS(100018), link: [VIZ, 'https://www.viz.com/naruto'],
+        notes: [] },
+      { id: 'dragon-ball', side: true, back: true, size: [19, 12.7, 3], title: 'Dragon Ball', author: 'Akira Toriyama', year: 1984, spine: ['#c8171e', '#ffd21f', 'heavy'], art: [0.34, 0.36, 0.34], free: PLUS(100011), link: [VIZ, 'https://www.viz.com/dragon-ball'],
+        notes: [] },
+      { id: 'opm', side: true, back: true, size: [19, 12.7, 1.7], title: 'One-Punch Man', author: 'ONE & Yusuke Murata', year: 2012, spine: ['#c9a531', '#141414', 'heavy'], art: [0.4, 0.14, 0.36], link: [VIZ, 'https://www.viz.com/one-punch-man'],
+        notes: [] },
+      { id: 'death-note', side: true, back: true, size: [19, 12.7, 1.6], title: 'Death Note', author: 'Tsugumi Ohba & Takeshi Obata', year: 2003, spine: ['#0c0c0e', '#e8e6ea', 'serif'], art: [0.4, 0.24, 0.32], free: PLUS(100008), link: [VIZ, 'https://www.viz.com/death-note'],
+        notes: [] },
+      { id: 'chainsaw-man', side: true, size: [19, 12.7, 1.7], back: true, title: 'Chainsaw Man', author: 'Tatsuki Fujimoto', year: 2018, spine: ['#e2571d', '#f4e93a', 'heavy'], art: [0.3, 0.3, 0.42], free: PLUS(100037), link: [VIZ, 'https://www.viz.com/chainsaw-man'],
+        notes: [] },
+      { id: 'demon-slayer', back: true, side: true, size: [19, 12.7, 1.7], title: 'Demon Slayer', author: 'Koyoharu Gotouge', year: 2016, spine: ['#14120f', '#f0a32a', 'heavy'], art: [0.46, 0.2, 0.4], free: PLUS(100009), link: [VIZ, 'https://www.viz.com/demon-slayer-kimetsu-no-yaiba'],
+        notes: [] },
+      { id: 'oshi', back: true, side: true, size: [19, 12.7, 2], title: 'Oshi no Ko', author: 'Aka Akasaka & Mengo Yokoyari', year: 2020, spine: ['#f4f2f3', '#d93a8a', 'heavy'], art: [0.3, 0.2, 0.4], link: ['Yen Press', 'https://yenpress.com/series/oshi-no-ko'],
+        notes: [] },
+      { id: 'jjk-modulo', back: true, side: true, size: [19, 12.7, 1.3], title: 'Jujutsu Kaisen Modulo', author: 'Gege Akutami & Yuji Iwasaki', year: 2025, spine: ['#f2f3f5', '#1c4fa0', 'heavy'], art: [0.3, 0.3, 0.4], link: [VIZ, 'https://www.viz.com/shonenjump/chapters/jujutsu-kaisen-modulo'],
+        notes: [] },
+      { id: 'kimi', back: true, side: true, size: [19, 12.7, 1.7], title: 'Kimi ni Todoke', author: 'Karuho Shiina', year: 2006, spine: ['#f6f4f2', '#d8344a', 'serif'], art: [0.3, 0.2, 0.4], link: [VIZ, 'https://www.viz.com/kimi-ni-todoke-from-me-to-you'],
+        notes: [] },
+      { id: 'kagurabachi', side: true, size: [19, 12.7, 1.5], back: true, title: 'Kagurabachi', author: 'Takeru Hokazono', year: 2023, spine: ['#0f0d0d', '#f2efe8', 'heavy'], art: [0.42, 0.3, 0.3], free: PLUS(100274), link: [VIZ, 'https://www.viz.com/kagurabachi'],
+        notes: [] },
+    ].map(MANGA),
+    [
+      { id: 'cote', back: true, side: true, title: 'Classroom of the Elite', author: 'Syougo Kinugasa', year: 2015, size: [18, 12.7, 2.7], spine: ['#f4f4f6', '#b01e2e', 'heavy'],
+        link: ['Seven Seas', 'https://sevenseasentertainment.com/series/classroom-of-the-elite-light-novel/'],
+        notes: [] },
+      ...[
+        { id: 'watf', side: true, back: true, size: [19.8, 13.8, 1], title: 'The World After the Fall', author: 'singNsong', year: 2022, spine: ['#31456b', '#eef2f8', 'serif'], free: ['WEBTOON', 'https://www.webtoons.com/en/action/the-world-after-the-fall/list?title_no=4011'], link: ['Yen Press', 'https://yenpress.com/series/the-world-after-the-fall'],
+          notes: [] },
+        { id: 'orv', back: true, side: true, size: [19.8, 13.8, 1.3], title: 'Omniscient Reader’s Viewpoint', author: 'singNsong', year: 2018, spine: ['#101012', '#cfd0d6', 'serif'], google: '9798400903533', link: ['Yen Press', 'https://yenpress.com/series/omniscient-reader-s-viewpoint-novel'],
+          notes: [] },
+        { id: 'true-beauty', side: true, back: true, size: [19.8, 13.8, 1.7], title: 'True Beauty', author: 'Yaongyi', year: 2018, spine: ['#d98f82', '#4a1626', 'serif'], art: [0.32, 0.22, 0.4], link: ['WEBTOON', 'https://www.webtoons.com/en/drama/truebeauty/list?title_no=1436'],
+          notes: [] },
+        { id: 'return-player', title: 'Return to Player', author: 'UMKY & SEHON', year: 2020, spine: ['#141c4a', '#9fc0ff', 'heavy'], art: [0.36, 0.25, 0.36], link: ['WEBTOON', 'https://www.webtoons.com/en/action/return-to-player/list?title_no=2574'],
+          notes: [] },
+      ].map(TOON),
+      ...[
+        { id: 'beat-motion', side: true, back: true, size: [19, 12.7, 1.4], title: 'Beat & Motion', author: 'Naoki Fujita', year: 2023, spine: ['#cf1fb0', '#ffffff', 'heavy'], art: [0.48, 0.14, 0.38], free: PLUS(100228), link: [VIZ, 'https://www.viz.com/beat-motion'],
+          notes: [] },
+        { id: 'astro-baby', back: true, side: true, size: [19, 12.7, 2], title: 'Astro Baby', author: 'Shiro Moriya', year: 2024, spine: ['#d8141c', '#ffffff', 'heavy'], art: [0.42, 0.1, 0.38], free: PLUS(100293), link: [VIZ, 'https://www.viz.com/astro-baby'],
+          notes: [] },
+        { id: 'dr-stone', side: true, size: [19, 12.7, 1.1], back: true, title: 'Dr. STONE', author: 'Riichiro Inagaki & Boichi', year: 2017, spine: ['#e6e8da', '#3c6b35', 'heavy'], art: [0.42, 0.14, 0.4], free: PLUS(100010), link: [VIZ, 'https://www.viz.com/dr-stone'],
+          notes: [] },
+        { id: 'earthchild', side: true, size: [19, 12.7, 1.6], title: 'Earthchild', author: 'Hideo Shinkai', year: 2022, spine: ['#2f7fb8', '#ffffff', 'heavy'], art: [0.4, 0.32, 0.44], free: PLUS(100186), link: [VIZ, 'https://www.viz.com/earthchild'],
+          notes: [] },
+        { id: 'jjk', side: true, size: [19, 12.7, 1.1], back: true, title: 'Jujutsu Kaisen', author: 'Gege Akutami', year: 2018, spine: ['#10201f', '#d7e6df', 'heavy'], art: [0.32, 0.28, 0.4], free: PLUS(100034), link: [VIZ, 'https://www.viz.com/jujutsu-kaisen'],
+          notes: [] },
+        { id: 'marshal-king', side: true, back: true, size: [19, 12.7, 1.2], title: 'The Marshal King', author: 'Boichi', year: 2025, spine: ['#3b2c1c', '#e9d7a4', 'serif'], art: [0.2, 0.2, 0.4], free: PLUS(100437), link: [VIZ, 'https://www.viz.com/the-marshal-king'],
+          notes: [] },
+        { id: 'otr', side: true, back: true, size: [19, 12.7, 1.6], title: 'OTR of the Flame', author: 'Yuki Kawaguchi', year: 2025, spine: ['#9c1218', '#ffd9a0', 'heavy'], art: [0.3, 0.36, 0.42], free: PLUS(100493), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/otr-of-the-flame'],
+          notes: [] },
+        { id: 'shojo-null', side: true, back: true, size: [19, 12.7, 1.1], title: 'Shojo Null', author: 'Kanae Nakanishi & Akimasa Tokunaga', year: 2023, spine: ['#4c6b6b', '#eef5f2', 'serif'], art: [0.36, 0.16, 0.4], free: PLUS(100263), link: [VIZ, 'https://www.viz.com/shojo-null'],
+          notes: [] },
+        { id: 'tenmaku', back: true, title: 'Tenmaku Cinema', author: 'Yuto Tsukuda & Shun Saeki', year: 2023, spine: ['#1f2350', '#e8ecff', 'heavy'], art: [0.34, 0.16, 0.4], free: PLUS(100239), link: [VIZ, 'https://www.viz.com/tenmaku-cinema'],
+          notes: [] },
+        { id: 'wild-strawberry', side: true, size: [19, 12.7, 1.5], back: true, title: 'Wild Strawberry', author: 'Ire Yonemoto', year: 2023, spine: ['#f8f7f5', '#5a2a7a', 'serif'], art: [0.42, 0.18, 0.4], free: PLUS(100257), link: [VIZ, 'https://www.viz.com/wild-strawberry'],
+          notes: [] },
+        { id: 'masamune', back: true, side: true, size: [19, 12.7, 1.3], title: 'Masamune-kun’s Revenge', author: 'Hazuki Takeoka & Tiv', year: 2012, spine: ['#f7f3f4', '#d2335c', 'heavy'], art: [0.3, 0.2, 0.4], link: ['Seven Seas', 'https://sevenseasentertainment.com/series/masamune-kuns-revenge/'],
+          notes: [] },
+        { id: 'bungo', back: true, side: true, size: [19, 12.7, 1.3], title: 'Bungo Stray Dogs', author: 'Kafka Asagiri & Sango Harukawa', year: 2012, spine: ['#1c1d24', '#e6e2d6', 'serif'], art: [0.3, 0.2, 0.4], link: ['Yen Press', 'https://yenpress.com/series/bungo-stray-dogs'],
+          notes: [] },
+        { id: 'komi', back: true, side: true, size: [19, 12.7, 1.8], title: 'Komi Can’t Communicate', author: 'Tomohito Oda', year: 2016, spine: ['#f6f6f4', '#5b3fa0', 'heavy'], art: [0.3, 0.2, 0.4], link: [VIZ, 'https://www.viz.com/komi-can-t-communicate'],
+          notes: [] },
+        { id: 'kubo', side: true, back: true, size: [19, 12.7, 1.1], title: 'Kubo Won’t Let Me Be Invisible', author: 'Nene Yukimori', year: 2019, spine: ['#f6eef0', '#e0508a', 'heavy'], art: [0.4, 0.18, 0.36], free: PLUS(100170), link: [VIZ, 'https://www.viz.com/kubo-won-t-let-me-be-invisible'],
+          notes: [] },
+      ].map(MANGA),
     ],
+    [ // stack, bottom to top
+      { id: 'maybe', back: true, side: true, size: [19.8, 13.7, 1.6], title: 'Maybe Meant to Be', author: 'honeyskein & damcho', year: 2022, spine: ['#f3e4e2', '#c2486a', 'serif'], art: [0.3, 0.1, 0.4], turn: 3, shift: 0, link: ['WEBTOON', 'https://www.webtoons.com/en/romance/maybe-meant-to-be/list?title_no=4208'],
+        notes: [] },
+      { id: 'runway', down: true, side: true, back: true, size: [19.8, 13.7, 1.1], title: 'The Runway', author: 'Domi & Nokdu', year: 2021, spine: ['#8d5a5c', '#fff1e6', 'serif'], art: [0.3, 0.2, 0.4], turn: -7, shift: 1.9, link: ['WEBTOON', 'https://www.webtoons.com/en/romance/the-runway/list?title_no=3691'],
+        notes: [] },
+      { id: 'mage', title: 'Mage & Demon Queen', author: 'Color_LES', year: 2018, spine: ['#4a0d18', '#f4c9cf', 'serif'], art: [0.1, 0.3, 0.4], turn: 5, shift: 0.4, link: ['WEBTOON', 'https://www.webtoons.com/en/comedy/mage-and-demon-queen/list?title_no=1438'],
+        notes: [] },
+      { id: 'carl', title: 'Carl', author: 'Hussein Traboulsi', year: 2017, spine: ['#c9252a', '#ffffff', 'heavy'], art: [0.3, 0.2, 0.4], turn: -5, shift: 1.5, link: ['WEBTOON', 'https://www.webtoons.com/en/slice-of-life/carl/list?title_no=1216'],
+        notes: [] },
+      { id: 'unordinary', back: true, side: true, size: [19.8, 13.7, 1.6], title: 'unOrdinary', author: 'uru-chan', year: 2016, turn: 8, shift: -0.4, spine: ['#e8742c', '#ffffff', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/super-hero/unordinary/list?title_no=679'], link: ['HarperCollins', 'https://www.harpercollins.com/products/unordinary-volume-1-uru-chan'],
+        notes: [] },
+      { id: 'i-love-yoo', title: 'I Love Yoo', author: 'Quimchee', year: 2017, turn: -9, shift: 1.2, spine: ['#f59a1c', '#2a0f12', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'], link: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'],
+        notes: [] },
+      { id: 'gohs', side: true, back: true, size: [19.8, 13.7, 1.6], title: 'The God of High School', author: 'Yongje Park', year: 2011, spine: ['#f2f0ec', '#c51f1f', 'heavy'], art: [0.5, 0.4, 0.4], turn: 6, shift: 0.3, link: ['WEBTOON', 'https://www.webtoons.com/en/action/the-god-of-high-school/list?title_no=66'],
+        notes: [] },
+    ].map(b => ({ size: [19.8, 13.7, 1.9], ...b })),
   ];
-  const START = [0, 3, 1.5], FONTS = { serif: 'Georgia, "Times New Roman", serif', heavy: '"Arial Black", "Helvetica Neue", Arial, sans-serif' };
+  const FONTS = { serif: 'Georgia, "Times New Roman", serif', heavy: '"Arial Black", "Helvetica Neue", Arial, sans-serif' };
 
   const root = document.getElementById('books');
   if (!root) return;
@@ -59,6 +139,7 @@
   for (const b of BOOKS) {
     b.cover = Object.assign(new Image(), { alt: '' });
     b.file = `books/covers/${b.id}.jpg`;
+    if (b.side) b.side = new Image(); // real spine
   }
 
   const fetched = async (img, src) => { // retries
@@ -75,10 +156,10 @@
     const canvas = make('canvas', { width: d * 2 + t, height: h }), g = canvas.getContext('2d');
     g.fillStyle = paint;
     g.fillRect(0, 0, canvas.width, h);
-    const [front, behind] = whole && b.manga ? [0, d + t] : [d + t, 0];
+    const [front, behind] = whole === true && b.manga ? [0, d + t] : [d + t, 0];
     if (whole) {
       if (b.behind?.naturalWidth) g.drawImage(b.behind, behind, 0, d, h);
-      else if (b.cover.naturalWidth) { // no picture of it: soft version of the front
+      else if (b.cover.naturalWidth) { // no picture available, using soft version of the front
         const tiny = make('canvas', { width: 5, height: 7 });
         tiny.getContext('2d').drawImage(b.cover, 0, 0, 5, 7);
         g.imageSmoothingQuality = 'high';
@@ -90,29 +171,32 @@
     g.translate(d, 0);
     g.beginPath(); g.rect(0, 0, t, h); g.clip();
     g.fillStyle = paint; g.fillRect(0, 0, t, h);
-    let foot = h * 0.95;
-    if (b.art && b.cover.naturalWidth) {
-      const [x, y, w] = b.art, { naturalWidth: W, naturalHeight: H } = b.cover, tall = t * 1.45;
-      foot = h * 0.94 - tall;
-      g.drawImage(b.cover, x * W, y * H, w * W, w * W * 1.45, 0, foot, t, tall);
-      foot -= h * 0.02;
+    if (b.side?.naturalWidth) g.drawImage(b.side, 0, 0, t, h);
+    else {
+      let foot = h * 0.95;
+      if (b.art && b.cover.naturalWidth) {
+        const [x, y, w] = b.art, { naturalWidth: W, naturalHeight: H } = b.cover, tall = t * 1.45;
+        foot = h * 0.94 - tall;
+        g.drawImage(b.cover, x * W, y * H, w * W, w * W * 1.45, 0, foot, t, tall);
+        foot -= h * 0.02;
+      }
+      g.fillStyle = ink;
+      g.textBaseline = 'middle';
+      g.translate(t / 2, 0);
+      g.rotate(Math.PI / 2);
+      const room = foot - h * 0.05, small = Math.min(t * 0.27, 20 * fine), who = b.author.split(' & ').map(n => n.split(' ').at(-1)).join(' & ');
+      g.font = `600 ${small}px ${FONTS.serif}`;
+      const tail = g.measureText(who).width;
+      g.textAlign = 'right';
+      g.fillText(who, foot, 0);
+      g.textAlign = 'left';
+      let size = t * 0.62;
+      const face = () => { g.font = `${font === 'heavy' ? 900 : 700} ${size}px ${FONTS[font]}`; };
+      face();
+      size *= Math.min(1, (room - tail - h * 0.04) / g.measureText(b.title).width);
+      face();
+      g.fillText(b.title, h * 0.05, t * 0.02);
     }
-    g.fillStyle = ink;
-    g.textBaseline = 'middle';
-    g.translate(t / 2, 0);
-    g.rotate(Math.PI / 2);
-    const room = foot - h * 0.05, small = Math.min(t * 0.27, 20 * fine), who = b.author.split(' & ').map(n => n.split(' ').at(-1)).join(' & ');
-    g.font = `600 ${small}px ${FONTS.serif}`;
-    const tail = g.measureText(who).width;
-    g.textAlign = 'right';
-    g.fillText(who, foot, 0);
-    g.textAlign = 'left';
-    let size = t * 0.62;
-    const face = () => { g.font = `${font === 'heavy' ? 900 : 700} ${size}px ${FONTS[font]}`; };
-    face();
-    size *= Math.min(1, (room - tail - h * 0.04) / g.measureText(b.title).width);
-    face();
-    g.fillText(b.title, h * 0.05, t * 0.02);
     g.restore();
     // crease and edges
     for (const x of [d, d + t]) {
@@ -128,18 +212,20 @@
   shelf.append(view, keys);
   let play = () => {}, ready = null;
   const setup = async () => {
-    const [T] = await Promise.all([import('./vendor/three.min.js?v=2'), ...BOOKS.map(b => fetched(b.cover, b.file))]);
+    const [T] = await Promise.all([import('./vendor/three.min.js?v=3'), ...BOOKS.map(b => fetched(b.cover, b.file)), ...BOOKS.filter(b => b.side).map(b => fetched(b.side, b.file.replace('.jpg', '-spine.jpg'))),
+      ...BOOKS.filter(b => b.down && b.back).map(b => fetched(b.behind = new Image(), b.file.replace('.jpg', '-back.jpg')))]);
     const renderer = new T.WebGLRenderer({ canvas: view, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(20, 1, 1, 900);
-    const sun = new T.DirectionalLight('#fff1dd', 2.5), sky = new T.HemisphereLight('#eef1ff', '#6b5040', 1.35);
+    camera.layers.enable(1);
+    const sun = new T.DirectionalLight('#fff1dd', 2.7), fill = new T.DirectionalLight('#f3f1ff', 1.5), sky = new T.HemisphereLight('#eef1ff', '#6b5040', 0.5); // sun from the upper left throws the shadows, fill lights the covers
     sun.castShadow = true;
     sun.shadow.mapSize.set(4096, 4096);
     sun.shadow.normalBias = 0.05;
     sun.shadow.bias = -0.0006;
-    sun.shadow.radius = 5;
-    scene.add(sun, sun.target, sky);
+    sun.shadow.radius = 6;
+    scene.add(sun, sun.target, fill, fill.target, sky);
 
     const solid = (points, uv, faces, material) => {
       const g = new T.BufferGeometry();
@@ -178,32 +264,54 @@
       return solid(p, uv, f, material);
     };
 
-    /* Wood */
-    const THICK = 2.4, DEEP = 21;
+    /* Acrylic */
+    const THICK = 1.4, DEEP = 21, ROUND = 0.3;
     let seed = 7;
     const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const wood = make('canvas', { width: 1024, height: 512 }), g = wood.getContext('2d');
-    g.fillStyle = '#6d4526'; g.fillRect(0, 0, 1024, 512);
-    for (let i = 0; i < 900; i++) { // grain
-      const y = rand() * 512, wave = rand() * 7, dark = rand();
-      g.strokeStyle = dark < 0.62 ? `rgba(38,20,8,${0.05 + rand() * 0.2})` : `rgba(206,150,96,${0.03 + rand() * 0.12})`;
-      g.lineWidth = 0.4 + rand() * 1.8;
-      g.beginPath();
-      for (let x = 0; x <= 1024; x += 64) g.lineTo(x, y + Math.sin(x / 1024 * Math.PI * 2 + i) * wave);
-      g.stroke();
+    const curve = Math.PI * ROUND / 2, around = 2 * (DEEP + THICK - 4 * ROUND) + 4 * curve;
+    const sheet = make('canvas', { width: 1024, height: 1024 }), lit = make('canvas', { width: 8, height: 1024 });
+    const g = sheet.getContext('2d'), e = lit.getContext('2d');
+    let gone = 0;
+    const band = (long, clear, glow) => { // around the edge, from the front
+      const y1 = 1024 * (1 - gone / around), y0 = 1024 * (1 - (gone += long) / around);
+      g.fillStyle = `rgba(228,244,255,${clear})`; g.fillRect(0, y0, 1024, y1 - y0);
+      e.fillStyle = glow; e.fillRect(0, y0, 8, y1 - y0);
+      return [y0, y1];
+    };
+    band(curve, 0.62, '#9fc6da');
+    const [top0, top1] = band(DEEP - 2 * ROUND, 0.12, '#05090c');
+    band(curve, 0.5, '#6f93a6');
+    band(THICK - 2 * ROUND, 0.42, '#587888');
+    band(curve, 0.5, '#6f93a6');
+    band(DEEP - 2 * ROUND, 0.06, '#000');
+    band(curve, 0.62, '#9fc6da');
+    band(THICK - 2 * ROUND, 0.5, '#88b2c8');
+    g.save(); // light catching the top
+    g.beginPath(); g.rect(0, top0, 1024, top1 - top0); g.clip();
+    for (let i = 0; i < 7; i++) {
+      const x = rand() * 1024, wide = 30 + rand() * 150, slant = 260, soft = 0.05 + rand() * 0.11;
+      for (const turn of [-1024, 0, 1024]) {
+        const shine = g.createLinearGradient(x + turn, 0, x + turn + wide, 0);
+        shine.addColorStop(0, 'rgba(255,255,255,0)'); shine.addColorStop(0.5, `rgba(255,255,255,${soft})`); shine.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = shine;
+        g.setTransform(1, 0, -slant / (top1 - top0), 1, slant * top1 / (top1 - top0), 0);
+        g.fillRect(x + turn - slant, top0, wide + slant * 2, top1 - top0);
+      }
     }
-    const woodMap = texture(wood);
-    woodMap.wrapS = woodMap.wrapT = T.RepeatWrapping;
-    const timber = new T.MeshLambertMaterial({ map: woodMap, side: T.DoubleSide });
-    const rings = make('canvas', { width: 512, height: 64 }), e = rings.getContext('2d');
-    e.fillStyle = '#8a5d38'; e.fillRect(0, 0, 512, 64);
-    for (let r = 6; r < 560; r += 3 + rand() * 6) { // end grain
-      e.strokeStyle = `rgba(52,28,12,${0.15 + rand() * 0.35})`; e.lineWidth = 0.6 + rand() * 1.6;
-      e.beginPath(); e.ellipse(250, 120, r, r * 0.5, 0, 0, 7); e.stroke();
-    }
-    const cut = new T.MeshLambertMaterial({ map: texture(rings), side: T.DoubleSide });
+    g.restore();
+    const sheetMap = texture(sheet), litMap = texture(lit);
+    sheetMap.wrapS = litMap.wrapS = T.RepeatWrapping;
+    const clear = new T.MeshLambertMaterial({ map: sheetMap, emissive: '#ffffff', emissiveMap: litMap, transparent: true, depthWrite: false, side: T.DoubleSide });
+    const cut = new T.MeshLambertMaterial({ color: '#e4f4ff', emissive: '#7ea4b8', transparent: true, opacity: 0.55, depthWrite: false, side: T.DoubleSide });
+    const shade = new T.ShadowMaterial({ opacity: 0.36, depthWrite: false }), sharp = Math.min(devicePixelRatio, 2);
+    const GLOSS = {
+      name: 'Gloss',
+      uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
+      vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; void main() { vUv = textureMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; varying vec4 vUv;\nvoid main() {\n  vec2 p = vUv.xy / vUv.w; vec3 c = vec3(0.0);\n  for (int i = -2; i <= 2; i++) c += texture2D(tDiffuse, p + vec2(0.0, float(i) * 0.0014)).rgb;\n  gl_FragColor = vec4(c / 5.0, 0.46);\n  #include <colorspace_fragment>\n}',
+    };
     const plank = (x0, x1, y, z) => { // rounded edges, z is front
-      const r = 0.5, ring = [];
+      const r = ROUND, ring = [];
       for (const [cz, cy, from] of [[z - r, y - r, 0], [z - DEEP + r, y - r, 1], [z - DEEP + r, y - THICK + r, 2], [z - r, y - THICK + r, 3]])
         for (let i = 0; i <= 6; i++) { const a = (from + i / 6) * Math.PI / 2; ring.push([cz + Math.cos(a) * r, cy + Math.sin(a) * r]); }
       ring.push(ring[0]);
@@ -212,13 +320,20 @@
       ring.forEach(([pz, py], i) => {
         if (i) far += Math.hypot(pz - ring[i - 1][0], py - ring[i - 1][1]);
         p.push(x0, py, pz, x1, py, pz);
-        uv.push(x0 / 40, far / 22, x1 / 40, far / 22);
+        uv.push(x0 / 40, far / around, x1 / 40, far / around);
         if (i) f.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
       });
       const end = [x1, y - THICK / 2, z - DEEP / 2], cap = [], capUv = [0.5, 0.5], capF = [];
       cap.push(...end);
       ring.forEach(([pz, py], i) => { cap.push(x1, py, pz); capUv.push((z - pz) / DEEP, (py - y + THICK) / THICK); if (i) capF.push(0, i + 1, i); });
-      return [solid(p, uv, f, timber), solid(cap, capUv, capF, cut)];
+      // the top catches shadows and mirrors what stands on it
+      const top = solid([x0, ROUND, 0, x1, ROUND, 0, x1, DEEP - ROUND, 0, x0, DEEP - ROUND, 0], [0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 2, 0, 2, 3], shade);
+      const mirror = new T.Reflector(top.geometry, { textureWidth: Math.round(W * sharp), textureHeight: Math.round(H * sharp), clipBias: 0.003, shader: GLOSS });
+      Object.assign(mirror.material, { transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+      for (const [flat, up] of [[top, 0.004], [mirror, 0.008]]) { flat.rotation.x = -Math.PI / 2; flat.position.set(0, y + up, z); }
+      const parts = [solid(p, uv, f, clear), solid(cap, capUv, capF, cut), top, mirror];
+      for (const part of parts) { part.castShadow = false; if (part !== mirror) part.layers.set(1); } // light passes through, and the shelves stay out of the mirrors
+      return parts;
     };
 
     /* Page edges */
@@ -232,7 +347,7 @@
       for (let i = 0; i <= 5; i++) arc.push([r - r * Math.cos(i / 5 * Math.PI / 2), -r + r * Math.sin(i / 5 * Math.PI / 2)]);
       const line = [[0, -d], [0, -d / 2], ...arc, ...arc.map(([x, z]) => [t - x, z]).reverse(), [t, -d / 2], [t, -d]];
       const book = new T.Group();
-      book.add(wall(line, 0, h, new T.MeshLambertMaterial({ map: texture(jacket(b)), side: T.DoubleSide })), box(0.06, t - 0.06, 0.12, h - 0.12, 0.14 - d, -0.12, paper, t));
+      book.add(wall(line, 0, h, new T.MeshLambertMaterial({ map: texture(jacket(b, DOTS, b.down && 'shelf')), side: T.DoubleSide })), box(0.06, t - 0.06, 0.12, h - 0.12, 0.14 - d, -0.12, paper, t));
       // thin edge of the cover, top and bottom
       const inner = line.map(([x, z]) => [clamp(x, 0.07, t - 0.07), Math.min(z, -0.07)]), rim = new T.MeshLambertMaterial({ color: '#e9e5dc', side: T.DoubleSide });
       for (const y of [0.001, h - 0.001]) {
@@ -245,9 +360,14 @@
       scene.add(outer);
       return { b, book, outer, out: 0, h, d, t };
     };
-    const rows = SHELVES.map(books => books.map(build)), all = rows.flat();
-    const planks = SHELVES.map(() => new T.Group());
+    const groups = SHELVES.map(books => books.map(build)), all = groups.flat();
+    const planks = Array.from({ length: 9 }, () => new T.Group());
+    let rows = [];
     for (const p of planks) scene.add(p);
+    const LIFT = 0.1;
+    const stays = Array.from({ length: 3 }, () => new T.Group()), ends = []; // bookends
+    for (const p of stays) scene.add(p);
+    const hold = new T.MeshLambertMaterial({ color: '#e4f4ff', emissive: '#35505e', transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide });
 
     /* ---- Places ---- */
     const FRONT = -1.4, rad = Math.PI / 180;
@@ -257,61 +377,105 @@
     const seen = (x, y, z, w, h) => { spot.set(x, y, z).project(camera); return [(spot.x + 1) / 2 * w, (1 - spot.y) / 2 * h]; };
     const settle = () => {
       const gutter = root.getBoundingClientRect().left - root.closest('.panel').getBoundingClientRect().left, room = root.clientWidth;
-      const scale = clamp(room / 30, 9.5, 12.5), heads = [21.5, 21.5, 16];
-      let y = heads.reduce((a, b) => a + b + THICK, 0);
-      const middle = y / 2;
-      floors = heads.map(v => (y -= v + THICK, y + THICK));
-      const spare = Math.max(0, room / scale - 33);
-      rows.forEach((row, n) => {
-        let x = START[n] + spare * [0, 0.5, 0.25][n], up = 0, before = null;
-        for (const s of row) {
-          s.floor = floors[n];
-          if (n === 2) { // lying down
-            s.flat = true;
-            s.x = x + (s.b.shift || 0);
-            s.y = up;
-            up += s.t + 0.02;
-            continue;
-          }
-          const lean = (s.b.lean || 0) * rad;
-          if (lean && !before?.lean) x += s.h * Math.cos(lean) <= before.h ? s.h * Math.sin(lean) : before.h * Math.tan(lean);
-          s.lean = lean;
-          s.x = x;
-          s.y = 0;
+      const scale = clamp(room / 32, 9.5, 11);
+      // shelving order
+      const [novels, second, third, pile] = groups, F = 4000, cx = room / scale / 2, EDGE = 2.6, LEAN = 11 * rad;
+      const need = list => list.reduce((a, s) => a + s.t + 0.05, 0), stack = pile.reduce((a, s) => a + s.t + 0.02, 0);
+      let middle = 0, from = 0, far = 10, limit = 0;
+      for (const tall of [false, true]) {
+        const heads = [21.5, 20.5, 21.1, tall ? 22 : 16.5];
+        let y = heads.reduce((a, b) => a + b + THICK, 0);
+        middle = y / 2;
+        floors = heads.map(v => (y -= v + THICK, y + THICK));
+        // cut down to the shelf
+        camera.fov = 2 * Math.atan(F / 2 / (scale * AWAY)) / rad;
+        camera.aspect = 1;
+        camera.near = 20;
+        camera.far = 320;
+        camera.position.set(cx + Math.sin(TURN) * Math.cos(DIP) * AWAY, middle + Math.sin(DIP) * AWAY, Math.cos(TURN) * Math.cos(DIP) * AWAY - 8);
+        camera.lookAt(cx, middle, -8);
+        camera.clearViewOffset();
+        camera.updateMatrixWorld(true);
+        from = Math.min(...floors.map(f => seen(0, f, FRONT, F, F)[0]));
+        far = 10;
+        for (let k = 32; k > 0.02; k /= 2) if (Math.max(...floors.flatMap(f => [seen(far + k, f, 0, F, F)[0], seen(far + k, f, -DEEP, F, F)[0]])) < from + room - 6) far += k;
+        limit = far - EDGE; // nothing stands past this
+        const lists = [novels, second, third].map(l => [...l]), extra = [];
+        const over = () => lists.map(l => need(l) - limit), fits = s => need(extra) + s.t + stack * Math.tan(LEAN) + 24.5 <= limit;
+        const take = id => { for (const l of lists.slice(1)) { const i = l.findIndex(s => s.b.id === id); if (i >= 0) return l.splice(i, 1)[0]; } };
+        const bungo = third.find(s => s.b.id === 'bungo');
+        if (Math.max(...over().slice(1)) > 0 && fits(bungo)) extra.push(take('bungo')); // its cover shows beside the stack
+        for (;;) {
+          const more = over(), n = more.indexOf(Math.max(...more));
+          if (more[n] <= 0 || lists[n].length < 2 || !fits(lists[n][0])) break;
+          extra.unshift(lists[n].shift());
+        }
+        for (const id of ['orv', 'naruto', 'haikyuu', 'true-beauty', 'horimiya']) { // then the top shelf
+          const n = lists.findIndex((l, i) => i && l.some(s => s.b.id === id));
+          if (n < 0 || need(lists[n]) <= limit) continue;
+          const s = lists[n].find(s => s.b.id === id);
+          if (need(lists[0]) + s.t + 4 > limit) break;
+          lists[0].splice(-1, 0, take(id));
+        }
+        rows = [...lists, [...extra, ...pile]];
+        if (!extra.length || tall) break;
+      }
+      rows.forEach((books, n) => {
+        const up = books.filter(s => !pile.includes(s)), spare = limit - need(up), leaning = n === 3 ? Math.min(2, up.length) : spare > 5 && up.length > 3 ? 2 : spare > 3.8 && up.length > 2 ? 1 : 0;
+        let x = Math.min(0, spare), before = null, high = 0;
+        up.forEach((s, i) => {
+          const lean = i < up.length - leaning ? 0 : n === 3 ? -LEAN : 9 * rad; // on the stack or on the row
+          if (lean > 0 && !before.lean) x += s.h * Math.cos(lean) <= before.h ? s.h * Math.sin(lean) : before.h * Math.tan(lean);
+          Object.assign(s, { floor: floors[n], flat: false, lean, x, y: 0 });
           x += s.t / Math.cos(lean) + 0.05;
           before = s;
+        });
+        if (n < 3) { ends[n] = [x > 0 && x - need(up) > -0.01 ? 0 : null, leaning ? null : x]; return; }
+        let at = clamp((limit - 22) / 2, 1, 6);
+        if (up.length) { // close enough to lean on
+          at = -Infinity;
+          for (const s of pile) {
+            const turn = (s.b.turn || 0) * rad, half = s.h / 2 * Math.cos(turn) + s.d / 2 * Math.abs(Math.sin(turn));
+            high += s.t + 0.02;
+            at = Math.max(at, x + high * Math.tan(LEAN) - (s.b.shift || 0) - s.h / 2 + half + 0.1);
+          }
+          high = 0;
+        }
+        for (const s of pile) {
+          Object.assign(s, { floor: floors[n], flat: true, lean: 0, x: at + (s.b.shift || 0), y: high });
+          high += s.t + 0.02;
         }
       });
-      // a big square view, cut down to the shelf
-      const F = 4000, cx = room / scale / 2;
-      camera.fov = 2 * Math.atan(F / 2 / (scale * AWAY)) / rad;
-      camera.aspect = 1;
-      camera.near = 20;
-      camera.far = 320;
-      camera.position.set(cx + Math.sin(TURN) * Math.cos(DIP) * AWAY, middle + Math.sin(DIP) * AWAY, Math.cos(TURN) * Math.cos(DIP) * AWAY - 8);
-      camera.lookAt(cx, middle, -8);
-      camera.clearViewOffset();
-      camera.updateMatrixWorld(true);
-      const from = Math.min(...floors.map((f, n) => seen(rows[n][0].x, f, FRONT, F, F)[0]));
-      let far = 10;
-      for (let k = 32; k > 0.02; k /= 2) if (Math.max(...floors.flatMap(f => [seen(far + k, f, 0, F, F)[0], seen(far + k, f, -DEEP, F, F)[0]])) < from + room - 6) far += k;
-      const ys = [seen(0, floors[0] + 21.3, FRONT, F, F)[1], seen(far, floors[0] + 21.3, -DEEP, F, F)[1], seen(-40, floors[2] - THICK, 0, F, F)[1], seen(far, floors[2] - THICK, 0, F, F)[1]];
+      const low = floors.at(-1);
+      const ys = [seen(0, floors[0] + 21.3, FRONT, F, F)[1], seen(far, floors[0] + 21.3, -DEEP, F, F)[1], seen(-40, low - THICK, 0, F, F)[1], seen(far, low - THICK, 0, F, F)[1]];
       const top = Math.min(...ys) - 8;
       W = room + gutter;
       H = Math.round(Math.max(...ys) - top + 14);
       camera.setViewOffset(F, F, from - gutter, top, W, H);
       camera.updateProjectionMatrix();
       reach = far;
-      for (const [n, p] of planks.entries()) {
+      stays.forEach((p, n) => {
         for (const old of [...p.children]) { old.geometry.dispose(); p.remove(old); }
-        p.add(...plank(-130, far, floors[n], 0));
+        const y = floors[n], [left, right] = ends[n], z0 = FRONT - 10.5, z1 = FRONT - 0.7;
+        for (const [x, way] of [[left, -1], [right, 1]]) if (x !== null) {
+          const a = x + way * 0.02, b = a + way * 0.3, c = a - way * 6;
+          p.add(box(Math.min(a, b), Math.max(a, b), y, y + 13, z0, z1, hold, 1), box(Math.min(b, c), Math.max(b, c), y, y + LIFT, z0, z1, hold, 1));
+          for (const s of rows[n]) if (s.x + s.t > Math.min(a, c) && s.x < Math.max(a, c)) s.y = LIFT;
+        }
+        for (const part of p.children) part.castShadow = false;
+      });
+      for (const [n, p] of planks.entries()) {
+        for (const old of [...p.children]) { old.geometry.dispose(); old.dispose?.(); p.remove(old); }
+        if (n < rows.length) p.add(...plank(-130, far, floors[n], 0));
       }
       Object.assign(shelf.style, { marginLeft: `${-gutter}px`, width: `${W}px`, height: `${H}px` });
       renderer.setSize(W, H, false);
       sun.target.position.set(cx, middle, -8);
-      sun.position.set(cx + 22, middle + 46, 60);
-      const wide = Math.max(far, middle * 2) * 0.62 + 8;
-      Object.assign(sun.shadow.camera, { left: -wide, right: wide, top: wide, bottom: -wide, near: 1, far: 170 });
+      sun.position.set(cx - 50, middle + 70, 26);
+      fill.target.position.copy(sun.target.position);
+      fill.position.set(cx + 60, middle + 20, 40);
+      const span = Math.max(far, middle * 2) * 0.62 + 8;
+      Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 220 });
       sun.shadow.camera.updateProjectionMatrix();
     };
 
@@ -328,6 +492,12 @@
         p.visible = k > 0;
         if (k < 1) moving = true;
       });
+      stays.forEach((p, n) => { // just ahead of the books
+        const k = (now - n * ROW - SLIDE + 0.14) / 0.12;
+        p.visible = k > 0;
+        p.scale.set(1, 0.3 + 0.7 * clamp(k, 0, 1), 1);
+        p.position.y = floors[n] * (1 - p.scale.y);
+      });
       rows.forEach((row, n) => row.forEach((s, i) => { // a whole shelf at once
         let k = now - n * ROW - SLIDE + 0.08, up = 0, tip = s.lean || 0, spin = 0;
         const grown = clamp(k / 0.1, 0, 1);
@@ -337,7 +507,7 @@
         if (k < DROP) { up = HIGH * (1 - (Math.max(k, 0) / DROP) ** 2); spin = (1 - Math.max(k, 0) / DROP) * (i % 2 ? 0.05 : -0.05); }
         k -= DROP;
         for (const [time, high] of HOPS) { if (k > 0 && k < time) up = 4 * high * (k / time) * (1 - k / time); k -= time; }
-        if (s.lean) { // stands for a moment, then tips over
+        if (s.lean) {
           const v = clamp((k + 0.12) / 0.26, 0, 1), back = clamp((k - 0.14) / 0.18, 0, 1);
           tip = s.lean * (v * v - 0.12 * Math.sin(back * Math.PI));
         }
@@ -348,9 +518,13 @@
           s.outer.position.x += s.h / 2;
           s.outer.position.z -= s.d / 2;
           s.outer.rotation.y = (s.b.turn + spin * 50) * rad;
-          s.book.rotation.z = Math.PI / 2;
-          s.book.position.set(s.h / 2, 0, s.d / 2);
-        } else s.outer.rotation.z = tip + spin;
+          const f = s.b.down ? -1 : 1; // face down for spines that read upwards
+          s.book.rotation.z = f * Math.PI / 2;
+          s.book.position.set(f * s.h / 2, s.b.down ? s.t : 0, s.d / 2);
+        } else {
+          s.outer.rotation.z = tip + spin;
+          if (s.lean < 0) { s.outer.position.x += s.t; s.book.position.x = -s.t; } // tips the other way
+        }
         const to = s === hot ? 1 : 0;
         s.out += (to - s.out) * (calm.matches ? 1 : 0.2);
         if (Math.abs(to - s.out) > 0.004) moving = true; else s.out = to;
@@ -372,7 +546,7 @@
     });
     const draw = time => {
       const now = over ? 99 : (time - began) / 1000, moving = pose(now);
-      if (!over && now > ROW * 2 + SLIDE + 1.1) over = true;
+      if (!over && now > ROW * (rows.length - 1) + SLIDE + 1.1) over = true;
       renderer.render(scene, camera);
       if (moving || !over) requestAnimationFrame(draw);
       else { awake = false; pin(); }
@@ -447,7 +621,7 @@
     const title = go(b.link, b.title);
     title.title = `${b.title} at ${b.link[0]}`;
     named.replaceChildren(make('p', {}, title, ` (${b.year})`), make('p', { textContent: b.author }));
-    free.replaceChildren(...(b.free ? [go(b.free, `Free chapters on ${b.free[0]}`)] : []));
+    free.replaceChildren(...(b.free ? [go(b.free, `Free ${b.free[2] || 'chapters'} on ${b.free[0]}`)] : []));
     if (!room.open) room.showModal();
     stage.focus();
     if (b.back && !b.behind) await fetched(b.behind = new Image(), b.file.replace('.jpg', '-back.jpg'));
@@ -455,9 +629,8 @@
     if (mine === visit && room.open) model.load();
   };
 
-  // same model as the yearbook, in cm
   const start = async () => {
-    const T = await import('./vendor/three.min.js?v=2');
+    const T = await import('./vendor/three.min.js?v=3');
     const canvas = make('canvas'), spread = make('div', { className: 'spread' });
     stage.replaceChildren(canvas, spread);
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -469,7 +642,7 @@
     const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
     const CLOSED = Math.PI / 2, LEAVES = 240, TURN = 0.6, STEPS = 36, SLICES = 6, THICK = 0.12, ROOT = THICK + 0.03;
     const turnedBy = (x, y) => new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), x).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), y));
-    const FLAT = new T.Quaternion(), REST = { left: turnedBy(0.28, CLOSED + 0.45), right: turnedBy(0.28, -CLOSED - 0.45) }; // which cover faces you
+    const FLAT = new T.Quaternion(), REST = { left: turnedBy(0.28, CLOSED + 0.45), right: turnedBy(0.28, -CLOSED - 0.45) }; // which cover faces front
     const q = REST.left.clone(), qTo = q.clone();
     const meshes = [];
     let bound = null, PAGE, BOARD, SPINE, BLOCK, along, REACH, parts;
@@ -632,7 +805,7 @@
       if (busy) requestAnimationFrame(draw); else awake = false;
     };
 
-    /* Moving through it */
+    /* Moving through */
     const jump = n => { if (n === at) return; turn = { lo: Math.min(at, n), hi: Math.max(at, n), p: n > at ? 0 : 1, to: n > at ? 1 : 0 }; at = n; };
     const openUp = () => { foldTo = 0; qTo.copy(FLAT); wake(); };
     const shut = to => { foldTo = CLOSED; end = to === 'end'; qTo.copy(REST[(way > 0) !== end ? 'left' : 'right']); lay(); wake(); };
@@ -681,8 +854,10 @@
         web = make('iframe', { src: `books/preview.html?isbn=${book.google}${way < 0 ? '&rtl' : ''}${single ? '&single' : ''}`, title: `Preview of ${book.title} from Google Books` });
         spread.replaceChildren(web);
       } else {
+        const art = Array.from({ length: book.plates || 0 }, (_, i) => make('img', { src: `books/pages/${book.id}-${i + 1}.jpg`, alt: `Artwork from ${book.title}` })), half = Math.ceil(art.length / 2);
         spread.replaceChildren(make('div', { className: 'page' }, make('h4', { textContent: book.title }), make('p', { textContent: book.author }), make('p', { textContent: book.link[0] })),
-          make('div', { className: 'page' }, make('p', {}, go(book.free || book.link, book.free ? `Read free chapters on ${book.free[0]}` : `Find it at ${book.link[0]}`))));
+          ...(art.length ? [make('div', { className: 'page wide' }, make('div', {}, ...art.slice(0, half)), make('div', {}, ...art.slice(half), make('small', { textContent: `${book.title} © ${book.author} / ${book.link[0]}` })))] : []), // both pages
+          make('div', { className: 'page' }, make('p', {}, go(book.free || book.link, book.free ? `Read the free ${book.free[2] || 'chapters'} on ${book.free[0]}` : `Find it at ${book.link[0]}`))));
       }
     };
     const load = () => {
@@ -751,10 +926,10 @@
 
   /* ---- Tabs ---- */
   const cards = document.getElementById('tab-pokemon'), panel = root.closest('.panel');
-  const tabs = ['Pokémon', 'Reading'].map(textContent => make('button', { type: 'button', textContent }));
+  const tabs = ['Reading', 'Pokémon'].map(textContent => make('button', { type: 'button', textContent }));
   let shown = null;
   const choose = books => {
-    tabs.forEach((b, i) => b.setAttribute('aria-pressed', !!i === books));
+    tabs.forEach((b, i) => b.setAttribute('aria-pressed', !i === books));
     cards.hidden = books;
     root.hidden = !books;
     if (shown === books) return;
@@ -762,13 +937,13 @@
     if (books) (ready ||= setup().catch(error => { console.error(error); plain(); })).then(() => { if (shown) play(); });
   };
   tabs.forEach((b, i) => b.addEventListener('click', () => {
-    history.replaceState(null, '', i ? '#books' : '#fun');
-    choose(!!i);
+    history.replaceState(null, '', i ? '#pokemon' : '#fun');
+    choose(!i);
   }));
-  const follow = () => { if (panel.classList.contains('on')) choose(location.hash === '#books'); else shown = null; };
+  const follow = () => { if (panel.classList.contains('on')) choose(location.hash !== '#pokemon'); else shown = null; };
   addEventListener('hashchange', follow);
   cards.before(make('div', { className: 'picks tabs' }, ...tabs));
   root.replaceChildren(shelf);
   root.hidden = true;
-  choose(panel.classList.contains('on') && location.hash === '#books');
+  choose(panel.classList.contains('on') && location.hash !== '#pokemon');
 })();

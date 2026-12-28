@@ -22,7 +22,7 @@
     const small = works[at].querySelector('img');
     picture.src = works[at].href;
     picture.alt = small.alt;
-    picture.width = small.width * 10; // shape is known before the file arrives
+    picture.width = small.width * 10; 
     picture.height = small.height * 10;
     for (const work of works) work.live?.(false);
     works[at].live?.(true);

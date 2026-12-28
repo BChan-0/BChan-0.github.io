@@ -29,7 +29,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const start = async () => {
-    const T = await import('./vendor/three.min.js?v=2');
+    const T = await import('./vendor/three.min.js?v=3');
     const hand = document.createElement('div'), canvas = document.createElement('canvas');
     hand.className = 'hand';
     hand.append(canvas);
@@ -386,7 +386,7 @@
       while (n >= 0 && n <= LEAVES && !clear(2 * n) && !clear(2 * n + 1)) n += way;
       const skipped = Math.abs(n - at) - 1, inside = !clear(2 * at) && !clear(2 * at + 1);
       if (!isOpen() || n < 0 || n > LEAVES || skipped < (inside ? 1 : 2)) return null;
-      const odd = way > 0 ? !clear(2 * n) : clear(2 * n + 1); // which page of that spread comes first
+      const odd = way > 0 ? !clear(2 * n) : clear(2 * n + 1); // which page of the spread comes first
       return { n, side: odd ? 1 : 0, page: 2 * n + (odd ? 1 : 0) };
     };
     const skip = way => {
@@ -396,7 +396,7 @@
       go(to.n);
     };
     const refresh = () => {
-      const facing = new T.Vector3(-1, 0, 0).applyQuaternion(qTo).z; // the front cover's direction: 1 is towards screen
+      const facing = new T.Vector3(-1, 0, 0).applyQuaternion(qTo).z; // front cover's direction, 1 towards screen
       if (!isOpen()) face = facing < -0.01 ? 'back' : 'front';
       reader.dataset.state = isOpen() ? 'open' : 'closed';
       const pages = [2 * at, 2 * at + 1].filter(n => n > 0 && n <= LEAVES * 2 && !(upright() && isFlat() && n % 2 !== side));

@@ -6,7 +6,7 @@
 
   const start = async link => {
     const [T, shape] = await Promise.all([
-      import('./vendor/three.min.js?v=2'),
+      import('./vendor/three.min.js?v=3'),
       fetch(link.dataset.model).then(r => { if (!r.ok) throw Error(`Model: ${r.status}`); return r.json(); }),
     ]);
     const canvas = document.createElement('canvas');
