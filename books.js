@@ -365,7 +365,7 @@
     let rows = [];
     for (const p of planks) scene.add(p);
     const LIFT = 0.1;
-    const stays = Array.from({ length: 3 }, () => new T.Group()), ends = []; // bookends
+    const stays = Array.from({ length: 9 }, () => new T.Group()), ends = []; // bookends
     for (const p of stays) scene.add(p);
     const hold = new T.MeshLambertMaterial({ color: '#e4f4ff', emissive: '#35505e', transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide });
 
@@ -375,15 +375,66 @@
     let W = 1, H = 1, reach = 50, floors = [];
     const spot = new T.Vector3();
     const seen = (x, y, z, w, h) => { spot.set(x, y, z).project(camera); return [(spot.x + 1) / 2 * w, (1 - spot.y) / 2 * h]; };
+    const EDGE = 2.6, LEAN = 11 * rad, PILE = 24.5, MOST = 9, LONG = 19.8, BROAD = 13.7; // MOST: books in the stack, of this size
+    const TURNS = [3, -7, 5, -5, 8, -9, 6, -4, 7], SHIFTS = [0, 1.9, 0.4, 1.5, -0.4, 1.2, 0.3, 1.6, 0.1]; // up the stack
+    const need = list => list.reduce((a, s) => a + s.t + 0.05, 0);
+    let limit = 0, edge = 0, holds = 2, pile = [...groups[3]], moved = false, fixed = null, leant = 0; // fixed: the stack stays put once books are moved by hand
+    const place = (R = rows, P = pile) => {
+      ends.length = 0;
+      R.forEach((books, n) => {
+        const up = books.filter(s => !P.includes(s)), onto = n === holds && up.length > 0, spare = limit - need(up) - (onto ? PILE : 0);
+        const leaning = onto ? Math.min(2, up.length) : spare > 5 && up.length > 3 ? 2 : spare > 3.8 && up.length > 2 ? 1 : 0;
+        let x = Math.min(0, spare), before = null, high = 0;
+        up.forEach((s, i) => {
+          const lean = i < up.length - leaning ? 0 : onto ? -LEAN : 9 * rad; // on the stack or on the row
+          if (lean > 0 && !before.lean) x += s.h * Math.cos(lean) <= before.h ? s.h * Math.sin(lean) : before.h * Math.tan(lean);
+          Object.assign(s, { floor: floors[n], flat: false, lean, x, y: 0 });
+          x += s.t / Math.cos(lean) + 0.05;
+          before = s;
+        });
+        ends[n] = onto || !up.length ? [null, null] : [x > 0 && x - need(up) > -0.01 ? 0 : null, leaning ? null : x]; // none where they lean
+        if (n !== holds) return;
+        let at = clamp((limit - 22) / 2, 1, 6);
+        if (onto) { // close enough to lean on
+          at = -Infinity;
+          P.forEach((s, i) => {
+            const turn = TURNS[i] * rad, half = s.h / 2 * Math.cos(turn) + s.d / 2 * Math.abs(Math.sin(turn));
+            high += s.t + 0.02;
+            at = Math.max(at, x + high * Math.tan(LEAN) - SHIFTS[i] - s.h / 2 + half + 0.1);
+          });
+          high = 0;
+        }
+        if (fixed !== null) { // books close up to the stack
+          for (const s of up) s.x += fixed - at;
+          at = fixed;
+        }
+        leant = at;
+        P.forEach((s, i) => {
+          Object.assign(s, { floor: floors[n], flat: true, lean: 0, x: at + SHIFTS[i], y: high, turn: TURNS[i] });
+          high += s.t + 0.02;
+        });
+      });
+    };
+    const brace = (R = rows) => stays.forEach((p, n) => {
+      for (const old of [...p.children]) { old.geometry.dispose(); p.remove(old); }
+      if (!ends[n]) return;
+      const y = floors[n], [left, right] = ends[n], z0 = FRONT - 10.5, z1 = FRONT - 0.7;
+      for (const [x, way] of [[left, -1], [right, 1]]) if (x !== null) {
+        const a = x + way * 0.02, b = a + way * 0.3, c = a - way * 6;
+        p.add(box(Math.min(a, b), Math.max(a, b), y, y + 13, z0, z1, hold, 1), box(Math.min(b, c), Math.max(b, c), y, y + LIFT, z0, z1, hold, 1));
+        for (const s of R[n]) if (!s.flat && s.x + s.t > Math.min(a, c) && s.x < Math.max(a, c)) s.y = LIFT;
+      }
+      for (const part of p.children) part.castShadow = false;
+    });
     const settle = () => {
       const gutter = root.getBoundingClientRect().left - root.closest('.panel').getBoundingClientRect().left, room = root.clientWidth;
       const scale = clamp(room / 32, 9.5, 11);
       // shelving order
-      const [novels, second, third, pile] = groups, F = 4000, cx = room / scale / 2, EDGE = 2.6, LEAN = 11 * rad;
-      const need = list => list.reduce((a, s) => a + s.t + 0.05, 0), stack = pile.reduce((a, s) => a + s.t + 0.02, 0);
-      let middle = 0, from = 0, far = 10, limit = 0, four = false;
-      const PILE = 23, TOP = ['orv', 'naruto', 'haikyuu', 'true-beauty', 'horimiya'];
-      for (const heads of [[21.5, 20.5, 21.1], [21.5, 20.5, 21.1, 16.5], [21.5, 20.5, 21.1, 22]]) {
+      const [novels, second, third] = groups, F = 4000, cx = room / scale / 2;
+      const stack = pile.reduce((a, s) => a + s.t + 0.02, 0);
+      let middle = 0, from = 0, far = 10, heads = moved ? rows.map((r, n) => n === holds ? 22 : [21.5, 20.5][n] || 21.1) : [21.5, 20.5, 21.1];
+      const TOP = ['orv', 'naruto', 'haikyuu', 'true-beauty', 'horimiya', 'kimi', 'dragon-ball', 'spy-family', 'tenmaku']; // only these go up
+      const frame = () => {
         let y = heads.reduce((a, b) => a + b + THICK, 0);
         middle = y / 2;
         floors = heads.map(v => (y -= v + THICK, y + THICK));
@@ -400,92 +451,61 @@
         far = 10;
         for (let k = 32; k > 0.02; k /= 2) if (Math.max(...floors.flatMap(f => [seen(far + k, f, 0, F, F)[0], seen(far + k, f, -DEEP, F, F)[0]])) < from + room - 6) far += k;
         limit = far - EDGE; // nothing stands past this
-        const shelve = open => { // stack on its own shelf, or at the end of the third
-          const lists = [novels, second, third].map(l => [...l]), extra = [];
-          const over = () => lists.map((l, n) => need(l) + (!open && n === 2 ? PILE : 0) - limit), fits = s => need(extra) + s.t + stack * Math.tan(LEAN) + 24.5 <= limit;
-          const take = id => { for (const l of lists.slice(1)) { const i = l.findIndex(s => s.b.id === id); if (i >= 0) return l.splice(i, 1)[0]; } };
-          const rise = s => need(lists[0]) + s.t + 4 <= limit && lists[0].splice(-1, 0, s); // to the top shelf
-          if (open) {
-            const bungo = third.find(s => s.b.id === 'bungo');
-            if (Math.max(...over().slice(1)) > 0 && fits(bungo)) extra.push(take('bungo')); // its cover shows beside the stack
-            for (;;) {
-              const more = over(), n = more.indexOf(Math.max(...more));
-              if (more[n] <= 0 || lists[n].length < 2 || !fits(lists[n][0])) break;
-              extra.unshift(lists[n].shift());
-            }
-          }
+        edge = -gutter / (seen(1, floors[0], FRONT, F, F)[0] - seen(0, floors[0], FRONT, F, F)[0]); // left side of the screen
+      };
+      const plan = () => {
+        const lists = [novels, second, third].map(l => [...l]), extra = [];
+        const take = id => { for (const l of lists.slice(1)) { const i = l.findIndex(s => s.b.id === id); if (i >= 0) return l.splice(i, 1)[0]; } };
+        const rise = beside => { // to the top shelf
           for (const id of TOP) {
-            const n = lists.findIndex((l, i) => i && l.some(s => s.b.id === id));
-            if (n < 0 || over()[n] <= 0) continue;
-            if (!rise(lists[n].find(s => s.b.id === id))) break;
-            take(id);
+            const n = lists.findIndex((l, i) => i && l.some(s => s.b.id === id)), s = n > 0 && lists[n].find(s => s.b.id === id);
+            if (!s || need(lists[n]) + (n === 2 ? beside : 0) <= limit) continue;
+            if (need(lists[0]) + s.t + 4 > limit) break;
+            lists[0].splice(-1, 0, take(id));
           }
-          for (; !open;) { // then whatever is left over
-            const more = over().slice(1), n = more.indexOf(Math.max(...more)) + 1;
-            if (more[n - 1] <= 0 || lists[n].length < 2 || !rise(lists[n][0])) break;
-            lists[n].shift();
-          }
-          return { lists, extra };
         };
-        if (heads.length === 3) {
-          const { extra } = shelve(true);
-          four = extra.length >= 3 && need(third) > limit || limit - PILE < 6; // a fourth shelf once enough lean on the stack
-          if (four) continue;
-          const { lists } = shelve(false);
-          rows = [lists[0], lists[1], [...lists[2], ...pile]];
-          break;
+        const seen1 = (l, beside = 0) => !l.length || Math.min(0, limit - need(l) - beside) + l[0].t * 0.6 >= edge; // first book still in frame
+        const fits = s => need(extra) + s.t + stack * Math.tan(LEAN) + PILE <= limit;
+        rise(PILE);
+        if (lists.every((l, n) => seen1(l, n === 2 ? PILE : 0))) return { rows: [lists[0], lists[1], [...lists[2], ...pile]], at: 2, tall: [21.5, 20.5, 21.1] };
+        // a new shelf, and the stack moves down once three books would stand there
+        const down = [], [, two, three] = lists;
+        while (need(three) + PILE > limit && three.length > 2) down.push(three.shift());
+        while (need(two) > limit && two.length > 1) down.push(two.shift());
+        if (down.length < 3 && need(down) <= limit) return { rows: [lists[0], two, [...three, ...pile], down], at: 2, tall: [21.5, 20.5, 21.1, 21.1] };
+        two.unshift(...down.filter(s => second.includes(s)));
+        three.unshift(...down.filter(s => third.includes(s)));
+        const bungo = three.find(s => s.b.id === 'bungo');
+        if (bungo && fits(bungo)) extra.push(take('bungo')); // its cover shows beside the stack
+        for (;;) {
+          const n = need(two) > need(three) ? 1 : 2, l = lists[n];
+          if (need(l) <= limit && extra.length >= 3 || l.length < 2 || !fits(l[0])) break;
+          extra.unshift(l.shift());
         }
-        const { lists, extra } = shelve(true);
-        rows = [...lists, [...extra, ...pile]];
-        if (!extra.length || heads[3] > 20) break;
+        const spill = [[]]; // whatever would still be out of frame
+        for (const l of [two, three]) while (!seen1(l) && l.length > 1) { if (need(spill.at(-1)) + l[0].t > limit) spill.push([]); spill.at(-1).push(l.shift()); }
+        const more = spill.filter(l => l.length);
+        return { rows: [lists[0], two, three, ...more, [...extra, ...pile]], at: 3 + more.length, tall: [21.5, 20.5, 21.1, ...more.map(() => 21.1), extra.length ? 22 : 16.5] };
+      };
+      if (moved) { frame(); fixed = Math.min(fixed, limit - 22.5); } // left as arranged
+      else for (let pass = 0; pass < 4; pass++) {
+        frame();
+        const made = plan();
+        rows = made.rows;
+        holds = made.at;
+        if (made.tall.join() === heads.join()) break;
+        heads = made.tall;
       }
-      const last = rows.length - 1;
-      rows.forEach((books, n) => {
-        const up = books.filter(s => !pile.includes(s)), onto = four && n === last, spare = limit - need(up) - (n === last && !four ? PILE : 0);
-        const leaning = onto ? Math.min(2, up.length) : spare > 5 && up.length > 3 ? 2 : spare > 3.8 && up.length > 2 ? 1 : 0;
-        let x = Math.min(0, spare), before = null, high = 0;
-        up.forEach((s, i) => {
-          const lean = i < up.length - leaning ? 0 : onto ? -LEAN : 9 * rad; // on the stack or on the row
-          if (lean > 0 && !before.lean) x += s.h * Math.cos(lean) <= before.h ? s.h * Math.sin(lean) : before.h * Math.tan(lean);
-          Object.assign(s, { floor: floors[n], flat: false, lean, x, y: 0 });
-          x += s.t / Math.cos(lean) + 0.05;
-          before = s;
-        });
-        if (!onto) ends[n] = [x > 0 && x - need(up) > -0.01 ? 0 : null, leaning ? null : x];
-        if (n < last) return;
-        let at = up.length ? x + 1.4 : clamp((limit - 22) / 2, 1, 6);
-        if (onto && up.length) { // close enough to lean on
-          at = -Infinity;
-          for (const s of pile) {
-            const turn = (s.b.turn || 0) * rad, half = s.h / 2 * Math.cos(turn) + s.d / 2 * Math.abs(Math.sin(turn));
-            high += s.t + 0.02;
-            at = Math.max(at, x + high * Math.tan(LEAN) - (s.b.shift || 0) - s.h / 2 + half + 0.1);
-          }
-          high = 0;
-        }
-        for (const s of pile) {
-          Object.assign(s, { floor: floors[n], flat: true, lean: 0, x: at + (s.b.shift || 0), y: high });
-          high += s.t + 0.02;
-        }
-      });
+      place();
       const low = floors.at(-1);
       const ys = [seen(0, floors[0] + 21.3, FRONT, F, F)[1], seen(far, floors[0] + 21.3, -DEEP, F, F)[1], seen(-40, low - THICK, 0, F, F)[1], seen(far, low - THICK, 0, F, F)[1]];
       const top = Math.min(...ys) - 8;
-      W = room + gutter;
+      W = Math.max(room + gutter, root.closest('.panel').clientWidth); // the whole width, for carrying books
       H = Math.round(Math.max(...ys) - top + 14);
       camera.setViewOffset(F, F, from - gutter, top, W, H);
       camera.updateProjectionMatrix();
       reach = far;
-      stays.forEach((p, n) => {
-        for (const old of [...p.children]) { old.geometry.dispose(); p.remove(old); }
-        const y = floors[n], [left, right] = ends[n], z0 = FRONT - 10.5, z1 = FRONT - 0.7;
-        for (const [x, way] of [[left, -1], [right, 1]]) if (x !== null) {
-          const a = x + way * 0.02, b = a + way * 0.3, c = a - way * 6;
-          p.add(box(Math.min(a, b), Math.max(a, b), y, y + 13, z0, z1, hold, 1), box(Math.min(b, c), Math.max(b, c), y, y + LIFT, z0, z1, hold, 1));
-          for (const s of rows[n]) if (s.x + s.t > Math.min(a, c) && s.x < Math.max(a, c)) s.y = LIFT;
-        }
-        for (const part of p.children) part.castShadow = false;
-      });
+      brace();
       for (const [n, p] of planks.entries()) {
         for (const old of [...p.children]) { old.geometry.dispose(); old.dispose?.(); p.remove(old); }
         if (n < rows.length) p.add(...plank(-130, far, floors[n], 0));
@@ -505,7 +525,7 @@
     const OUT = 3.2; // how far a book slides forward
     const SLIDE = 0.55, ROW = 1.15, HIGH = 2.1, DROP = 0.16, HOPS = [[0.15, 0.55], [0.09, 0.15]]; // seconds, cm
     const ease = v => 1 - (1 - v) ** 4;
-    let began = 0, over = true, hot = null, awake = false;
+    let began = 0, over = true, hot = null, awake = false, held = null, snug = false, grab = [0, 0]; // held: being dragged, snug: resting on the stack
     const pose = now => {
       let moving = false;
       planks.forEach((p, n) => {
@@ -518,10 +538,11 @@
         const k = (now - n * ROW - SLIDE + 0.14) / 0.12;
         p.visible = k > 0;
         p.scale.set(1, 0.3 + 0.7 * clamp(k, 0, 1), 1);
-        p.position.y = floors[n] * (1 - p.scale.y);
+        p.position.y = (floors[n] || 0) * (1 - p.scale.y);
       });
       rows.forEach((row, n) => row.forEach((s, i) => { // a whole shelf at once
-        let k = now - n * ROW - SLIDE + 0.08, up = 0, tip = s.lean || 0, spin = 0;
+        const free = s === held && !snug, gx = s.x, gy = s.floor + s.y; // free: carried by the pointer
+        let k = now - n * ROW - SLIDE + 0.08, up = 0, tip = free ? 0 : s.lean || 0, spin = 0;
         const grown = clamp(k / 0.1, 0, 1);
         s.outer.visible = k > 0;
         s.outer.scale.set(1, 0.4 + 0.6 * grown, 1);
@@ -529,23 +550,29 @@
         if (k < DROP) { up = HIGH * (1 - (Math.max(k, 0) / DROP) ** 2); spin = (1 - Math.max(k, 0) / DROP) * (i % 2 ? 0.05 : -0.05); }
         k -= DROP;
         for (const [time, high] of HOPS) { if (k > 0 && k < time) up = 4 * high * (k / time) * (1 - k / time); k -= time; }
-        if (s.lean) {
+        if (s.lean && !free) {
           const v = clamp((k + 0.12) / 0.26, 0, 1), back = clamp((k - 0.14) / 0.18, 0, 1);
           tip = s.lean * (v * v - 0.12 * Math.sin(back * Math.PI));
         }
-        s.outer.position.set(s.x, s.floor + s.y + up, FRONT);
+        if (free) [s.cx, s.cy] = [grab[0] - s.t / 2, grab[1] - s.h / 2];
+        else if (!over || s.cx === undefined || calm.matches) [s.cx, s.cy] = [gx, gy];
+        else if (Math.abs(gx - s.cx) + Math.abs(gy - s.cy) > 0.02) { s.cx += (gx - s.cx) * 0.25; s.cy += (gy - s.cy) * 0.25; moving = true; } // slides over
+        else [s.cx, s.cy] = [gx, gy];
+        s.outer.position.set(s.cx, s.cy + up, free ? FRONT + 2.5 : FRONT);
         s.outer.rotation.set(0, 0, 0);
+        s.book.rotation.set(0, 0, 0);
         s.book.position.set(0, 0, 0);
-        if (s.flat) {
-          s.outer.position.x += s.h / 2;
-          s.outer.position.z -= s.d / 2;
-          s.outer.rotation.y = (s.b.turn + spin * 50) * rad;
+        if (s.flat && !free) {
+          const a = s.turn * rad, dx = (LONG - s.h) / 2, dz = (BROAD - s.d) / 2; // front right corners line up
+          s.outer.position.x += LONG / 2 + dx * Math.cos(a) + dz * Math.sin(a);
+          s.outer.position.z += dz * Math.cos(a) - dx * Math.sin(a) - BROAD / 2;
+          s.outer.rotation.y = (s.turn + spin * 50) * rad;
           const f = s.b.down ? -1 : 1; // face down for spines that read upwards
           s.book.rotation.z = f * Math.PI / 2;
           s.book.position.set(f * s.h / 2, s.b.down ? s.t : 0, s.d / 2);
         } else {
           s.outer.rotation.z = tip + spin;
-          if (s.lean < 0) { s.outer.position.x += s.t; s.book.position.x = -s.t; } // tips the other way
+          if (s.lean < 0 && !free) { s.outer.position.x += s.t; s.book.position.x = -s.t; } // tips the other way
         }
         const to = s === hot ? 1 : 0;
         s.out += (to - s.out) * (calm.matches ? 1 : 0.2);
@@ -593,9 +620,102 @@
       }
       return found;
     };
-    view.addEventListener('pointermove', e => { if (over && e.pointerType === 'mouse') heat(under(e)); });
+    view.addEventListener('pointermove', e => { if (over && !press && e.pointerType === 'mouse') heat(under(e)); });
     view.addEventListener('pointerleave', () => heat(null));
-    view.addEventListener('click', e => { const s = over && under(e); if (s) { heat(null); read(s.b, s.key); } });
+    view.addEventListener('click', e => { const s = over && !dragged && under(e); if (s) { heat(null); read(s.b, s.key); } });
+
+    /* ---- Moving books ---- */
+    let press = null, drop = null, dragged = false;
+    const marks = ['top', 'low'].map(side => make('i', { className: `mark ${side}` }));
+    shelf.append(...marks);
+    const meet = e => { // where the pointer meets the spines
+      const r = view.getBoundingClientRect();
+      eye.copy(camera.position);
+      aim.set((e.clientX - r.x) / r.width * 2 - 1, 1 - (e.clientY - r.y) / r.height * 2, 0.5).unproject(camera).sub(eye);
+      const k = (FRONT - eye.z) / aim.z;
+      return [eye.x + aim.x * k, eye.y + aim.y * k];
+    };
+    const slot = ([x, y]) => { // the gap or the stack under the pointer
+      const n = rows.findIndex((r, i) => y >= floors[i] - 1.5 && y < floors[i] + 22.5);
+      if (n < 0) return null;
+      const up = rows[n].filter(s => s !== held && !pile.includes(s)), rest = pile.filter(s => s !== held);
+      if (n === holds && x > leant - 0.8) return { n, stack: true, ok: rest.length < MOST, x: leant + 10, over: leant + 10, top: floors[n] + rest.reduce((a, s) => a + s.t + 0.02, 0) + 1.2 };
+      let i = up.findIndex(s => x < s.x + s.t / 2);
+      if (i < 0) i = up.length;
+      const home = rows[n].includes(held) && !pile.includes(held), last = rows[n].filter(s => !pile.includes(s)).at(-1) === held;
+      const room = home || need(up) + held.t + 0.05 + (n === holds ? PILE : 0) <= limit - edge; // full at the edge of the screen
+      const ok = room && (i < up.length || !up.length || last); // the front book in the same place
+      const side = up[i - 1], by = up[i] || side, gap = up[i] ? up[i].x - 0.03 : side ? side.x + side.t / Math.cos(side.lean) + 0.03 : n === holds ? leant - 3 : 0;
+      const tall = by ? by.h * Math.cos(by.lean) : 19, tilt = by ? -by.h * Math.sin(by.lean) : 0; // along a leaning book
+      return { n, i, ok, x: gap, over: gap + tilt * (tall + 0.5) / tall, top: floors[n] + tall + 0.5 };
+    };
+    const after = d => { // the shelves with the book set down there
+      const P = pile.filter(s => s !== held), R = rows.map(r => r.filter(s => s !== held && !pile.includes(s)));
+      if (d.stack) P.splice(pile.at(-1) === held ? P.length : Math.max(0, P.length - 1), 0, held); // under the top book
+      else R[d.n].splice(d.i, 0, held);
+      R[holds].push(...P);
+      return [R, P];
+    };
+    const sheer = (s, on) => { // translucent
+      for (const part of s.book.children) {
+        if (on) { part.userData.solid = part.material; part.material = Object.assign(part.material.clone(), { transparent: true, opacity: 0.5, depthWrite: false }); }
+        else { part.material.dispose(); part.material = part.userData.solid; }
+      }
+    };
+    const point = () => { // arrows at the gap
+      const show = held && drop && !snug;
+      marks.forEach((m, k) => {
+        m.classList.toggle('on', !!show && !(k && drop.stack));
+        if (!show) return;
+        const [px, py] = k ? seen(drop.x, floors[drop.n] - THICK - 0.3, 0, W, H) : seen(drop.over, drop.top, FRONT, W, H);
+        m.style.transform = `translate(${px}px, ${py}px)`;
+        m.style.setProperty('--mark', drop.ok ? '#3ddc84' : '#ff4d5e');
+      });
+    };
+    view.addEventListener('pointerdown', e => {
+      if (!over || e.button || e.pointerType === 'touch') return;
+      const s = under(e);
+      if (s) press = { s, x: e.clientX, y: e.clientY };
+    });
+    addEventListener('pointermove', e => {
+      if (!press) return;
+      if (!held) {
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 6) return;
+        held = press.s;
+        heat(null);
+        sheer(held, true);
+        if (fixed === null) fixed = leant;
+        view.style.cursor = 'grabbing';
+      }
+      grab = meet(e);
+      drop = slot(grab);
+      const was = snug;
+      snug = !!(drop && drop.stack && drop.ok);
+      if (snug !== was) { const [R, P] = snug ? after(drop) : [rows, pile]; place(R, P); brace(R); } // shown in the stack until let go
+      point();
+      wake();
+    });
+    const release = () => {
+      if (!press) return;
+      const s = held;
+      press = null;
+      if (!s) return;
+      dragged = true;
+      setTimeout(() => { dragged = false; });
+      if (drop && drop.ok) { [rows, pile] = after(drop); moved = true; }
+      else if (!moved) fixed = null;
+      held = null;
+      snug = false;
+      drop = null;
+      sheer(s, false);
+      view.style.cursor = '';
+      place();
+      brace();
+      point();
+      wake();
+    };
+    addEventListener('pointerup', release);
+    addEventListener('pointercancel', release);
     keys.replaceChildren(...all.map(s => {
       s.key = make('button', { type: 'button' });
       s.key.setAttribute('aria-label', `${s.b.title} by ${s.b.author}`);
