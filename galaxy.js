@@ -1,18 +1,17 @@
 /* ---- Things to tweak ---- */
 const CELL = [4, 5];           // grid spacing in px
-const SPIN = 0.045;            // radians per second
+const SPIN = 0.045;            // radians /sec
 const REACH = 110;             // cursor glow radius in px
-const PUSH = 10, GLOW = 0.6;   // cursor: how far it spreads characters (px), brightness
-const HOME = { color: 0.35, text: 0.82 };   // home page: galaxy saturation, character size
-const STARS = 0.012;           // share of cells that are background stars
-const RIPPLE = { speed: 260, length: 52, rings: 2.5, fade: 0.9, power: 1 }; // px per second, px between rings, rings per click, higher fades sooner, strength
-const SUS = { cells: 3, speed: 45, turn: 0.4, wait: [4, 12], color: '#ff2b3a' }; // crewmate: size in cells, px per second, radians per second, seconds between visits
+const PUSH = 10, GLOW = 0.6;   // cursor
+const HOME = { color: 0.35, text: 0.82 };   // home page
+const STARS = 0.012;           // share of cells for stars
+const RIPPLE = { speed: 260, length: 52, rings: 2.5, fade: 0.9, power: 1 }; // px /sec, px between rings, rings /click, higher fades sooner, strength
+const SUS = { cells: 3, speed: 45, turn: 0.4, wait: [4, 12], color: '#ff2b3a' }; // crewmate: size in cells, px /sec, radians /sec, seconds between visits
 const RAMP = '··::+*oO%#@';   // dim to bright
 
 const SECTIONS = {
   art: { chars: '', hue: [0, 0.55], size: 2, photo: 'art/crane.png?v=4' },
   projects: { chars: '', hue: [0.55, 1], size: 2, photo: 'art/clawd.png' },
-  // Harvard Product Lab logo
   work: { chars: '01+$', hue: [0.4, 1], size: 1.8, draw(c) {
     c.translate(2, 0); c.lineWidth = 2.8; c.beginPath();
     c.moveTo(47, 11.5); c.bezierCurveTo(33, 11, 23, 21, 23, 35); c.bezierCurveTo(24, 55, 35, 60, 35, 74.5);
@@ -32,7 +31,7 @@ const SECTIONS = {
   fun: { chars: '', hue: [0.2, 0.9], size: 2, photo: 'art/snorlax.png?v=2' },
   me: { chars: '', hue: [0.1, 0.8], size: 2, photo: 'art/me.png?v=2' },
 };
-const ALIASES = { code: 'projects', novel: 'projects', education: 'me', contact: 'me' }; // old links
+const ALIASES = { code: 'projects', novel: 'projects', education: 'me', contact: 'me', genshin: 'fun' }; // old links and tabs
 
 /* ---- Setup ---- */
 const $ = s => document.querySelector(s);
@@ -44,9 +43,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 
 for (const a of document.querySelectorAll('a[href^="http"]')) { a.target = '_blank'; a.rel = 'noopener'; } // new tab
 
-const S = 160; // picture resolution
+const S = 160; // resolution
 
-// Menu icons, from the same pictures
+// Menu icons
 for (const a of document.querySelectorAll('#bar a')) {
   const back = a.classList.contains('back'), words = a.textContent.replace('←', '').trim();
   const icon = back ? document.createElement('span') : Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
@@ -55,7 +54,7 @@ for (const a of document.querySelectorAll('#bar a')) {
   icon.setAttribute('aria-hidden', 'true');
   a.replaceChildren(icon, Object.assign(document.createElement('span'), { className: 'name', textContent: words }));
 }
-const HEAD = new Path2D('M0 0H160V100L124 104L120 116L112 129L99 140L88 145L77 145.5L66 142L54 133L45 120L40 108L36 100L0 92Z'); // no neck
+const HEAD = new Path2D('M0 0H160V100L124 104L120 116L112 129L99 140L88 145L77 145.5L66 142L54 133L45 120L40 108L36 100L0 92Z');
 function addIcon(id, from, tone) {
   const to = $(`#bar a[href="#${id}"] canvas`).getContext('2d'), p = from.getImageData(0, 0, S, S);
   let l = S, r = 0, t = S, b = 0;
@@ -99,6 +98,33 @@ const nodes = Object.entries(SECTIONS).map(([id, s], i, all) => {
   }
   return node;
 });
+
+// Change section's picture
+const pictures = {};
+const setPicture = async (id, source) => {
+  const node = nodes.find(n => n.id === id);
+  node.wants = source;
+  let made = pictures[source];
+  if (!made) {
+    let from = source;
+    if (typeof source === 'string') { from = new Image(); from.src = source; await from.decode(); }
+    const c = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d');
+    c.drawImage(from, 0, 0, S, S);
+    const p = c.getImageData(0, 0, S, S).data;
+    made = { tone: Float32Array.from({ length: S * S }, (_, k) => p[k * 4] / 255), mask: Float32Array.from({ length: S * S }, (_, k) => p[k * 4 + 3] / 255) };
+    if (typeof source === 'string') pictures[source] = made;
+  }
+  if (node.wants === source) node.next = made;
+};
+const blend = (node, k) => {
+  if (!node.next || !node.tone) return;
+  let far = 0;
+  for (const part of ['tone', 'mask']) {
+    const now = node[part], to = node.next[part];
+    for (let i = 0; i < now.length; i++) { const d = to[i] - now[i]; now[i] += d * k; if (d > far) far = d; else if (-d > far) far = -d; }
+  }
+  if (far < 0.01) node.next = null;
+};
 
 // Every character in every color
 const glyphs = [...new Set(RAMP + nodes.map(n => n.chars).join(''))];
@@ -170,15 +196,15 @@ const resize = () => {
 
 /* ---- Input ---- */
 const mouse = { x: -999, y: -999, on: false };
-const drops = []; // clicks still stirring the water
+const drops = []; // clicks in the water
 let hot = null, open = null, shown = null, zoom = 0, paused = false, spin = SPIN, rot = 0.35;
 
 addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
-  if (hot && !hot.link.matches(':hover')) hot = null; // the mouse takes over from keyboard focus
+  if (hot && !hot.link.matches(':hover')) hot = null; // mouse takes over
 });
 addEventListener('pointerdown', e => {
   mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
-  if (!calm.matches) drops.push({ x: e.clientX, y: e.clientY, t: 0 });
+  if (!calm.matches && !paused) drops.push({ x: e.clientX, y: e.clientY, t: 0 });
 });
 addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mouse.on = false; });
 addEventListener('pointercancel', () => { mouse.on = false; });
@@ -194,8 +220,9 @@ for (const n of nodes) {
 }
 $('#pause').addEventListener('click', e => {
   paused = !paused;
-  e.target.textContent = paused ? 'Play' : 'Pause';
+  e.target.textContent = paused ? 'Play' : 'Freeze';
   e.target.setAttribute('aria-pressed', paused);
+  if (paused) { drops.length = 0; rippling = false; water.fill(0); before.fill(0); } // still water
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && open) location.hash = ''; });
 
@@ -220,14 +247,12 @@ const route = () => {
   } else if (was) was.link.focus({ preventScroll: true });
 };
 
-/* ---- Water ----
-   One shared surface, moved by the wave equation. Ripples add up where crests meet,
-   cancel where a crest meets a trough, and bounce off the edges of the page. */
+/* ---- Water ---- */
 let owed = 0; // time not yet simulated
 const stir = dt => {
   if (!drops.length && !rippling) return;
   const { speed, length, rings, fade, power } = RIPPLE;
-  // Always the same small step: an uneven one would pump energy into the waves
+  // same small step
   const h = 0.7 / (speed * Math.hypot(1 / cw, 1 / ch));
   owed += dt;
   const steps = Math.floor(owed / h);
@@ -243,12 +268,12 @@ const stir = dt => {
         const v = w + (w - before[k]) * keep
           + kx * (water[i ? k - 1 : k] + water[i < cols - 1 ? k + 1 : k] - 2 * w)
           + ky * (water[k + up] + water[k + down] - 2 * w);
-        before[k] = v; // becomes the new surface when the two swap below
+        before[k] = v; 
         if (v > peak) peak = v; else if (-v > peak) peak = -v;
       }
     }
     [water, before] = [before, water];
-    for (const d of drops) { // each click bobs up and down, sending out rings
+    for (const d of drops) { // bobs up and down
       d.t += h;
       const push = Math.sin(d.t * beat) * Math.sin(Math.min(1, d.t / lasts) * Math.PI) * beat * beat * h * h * power * 3.4;
       const reach = size * 3;
@@ -256,7 +281,7 @@ const stir = dt => {
         for (let i = Math.max(0, (d.x - reach) / cw | 0); i < Math.min(cols, (d.x + reach) / cw); i++) {
           const x = (i + 0.5) * cw - d.x, y = (j + 0.5) * ch - d.y;
           const q = (x * x + y * y) / (size * size);
-          water[j * cols + i] += push * (1 - q) * Math.exp(-q); // lifts as much water as it pushes down
+          water[j * cols + i] += push * (1 - q) * Math.exp(-q);
         }
       }
     }
@@ -266,8 +291,7 @@ const stir = dt => {
   if (!rippling) { water.fill(0); before.fill(0); }
 };
 
-/* ---- Crewmate ----
-   One at a time: drifts in from a random edge, crosses the page, leaves, waits, repeats. */
+/* ---- Crewmate ---- */
 const SUS_FONT = '700 100px "Noto Sans Sinhala", "Sinhala Sangam MN", "Nirmala UI", sans-serif';
 document.fonts?.load(SUS_FONT, 'ඞ').catch(() => {});
 let sus = null, susWait = 2;
@@ -299,7 +323,7 @@ const drawSus = () => {
   ctx.translate(sus.x * dpr, sus.y * dpr);
   ctx.rotate(sus.angle);
   ctx.scale(fit, fit);
-  ctx.fillText('ඞ', m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2); // centered, so it spins in place
+  ctx.fillText('ඞ', m.actualBoundingBoxLeft - w / 2, m.actualBoundingBoxAscent - h / 2); // centered
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 };
 
@@ -317,12 +341,13 @@ const frame = now => {
 
   const ct = Math.cos(tilt), st = Math.sin(tilt), narrow = W <= 832;
   for (const n of nodes) {
+    blend(n, ease(9));
     n.heat += ((n === hot || n === open ? 1 : 0) - n.heat) * ease(n === hot || n === open ? 9 : 6);
     const a = n.angle + rot, ex = Math.cos(a) * n.orbit * RX, ey = Math.sin(a) * n.orbit * RY;
     let x = cx + ex * ct - ey * st, y = cy + ex * st + ey * ct, r = mix(38, big, n.heat);
     x = mix(x, clamp(x, big + 12, W - big - 12), n.heat);
     y = mix(y, clamp(y, big + 12, H - big - 60), n.heat);
-    if (n === shown && zoom > 0.002) { // open section: its picture becomes the illustration
+    if (n === shown && zoom > 0.002) { // open section
       const z = open === n || !open ? zoom : 0;
       x = mix(x, narrow ? W / 2 : W * 0.75, z);
       y = mix(y, narrow ? H * 0.27 : H * 0.53, z);
@@ -373,7 +398,7 @@ const frame = now => {
       // Quiet the field behind text
       if (zoom > 0.01 && !narrow) d *= 1 - 0.85 * zoom * (1 - smooth(textW, textW + 140, px));
       d *= 1 - 0.75 * (1 - zoom) * smooth(H - baseH - 30, H - baseH + 20, py);
-      let hue = r * 0.8 + 0.12 * Math.sin(theta + rot + 0.6), glyph = -1, hush = 1, tint = zoom; // home is muted, sections are vivid
+      let hue = r * 0.8 + 0.12 * Math.sin(theta + rot + 0.6), glyph = -1, hush = 1, tint = zoom; // home muted
 
       // Sections
       for (const n of live) {

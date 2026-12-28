@@ -1,4 +1,4 @@
-/* Desktop-style window for games */
+/* Desktop window type beat */
 (() => {
   const BAR = 40, EDGE = 60; // title bar height, minimum kept on screen
   const make = (tag, props = {}, ...inside) => {

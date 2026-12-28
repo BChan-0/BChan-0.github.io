@@ -2,7 +2,7 @@
 (() => {
   const root = document.getElementById('cards');
   if (!root) return;
-  const API = 'https://api.tcgdex.net/v2/en/cards/', SHOWN = 5, LIVE = 1; // lowest price to show, to look up
+  const API = 'https://api.tcgdex.net/v2/en/cards/', SHOWN = 5, LIVE = 1, ROWS = 4; // lowest price to show, to look up
   const make = (tag, props = {}, ...inside) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...inside);
@@ -29,6 +29,30 @@
     return tile;
   };
 
+  const shorten = grid => { // four rows at first
+    let rows = ROWS;
+    const more = make('button', { type: 'button', textContent: 'Show more' }), all = make('button', { type: 'button' });
+    const bar = make('div', { className: 'more' }, more, all);
+    const cut = () => {
+      const tiles = [...grid.children].filter(li => !li.hidden), columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      if (!grid.offsetWidth) return;
+      tiles.forEach((li, i) => li.classList.toggle('cut', i >= rows * columns));
+      const left = tiles.length > rows * columns;
+      more.hidden = !left;
+      all.textContent = left ? `Show all` : 'Show less';
+      bar.hidden = tiles.length <= ROWS * columns;
+    };
+    more.addEventListener('click', () => { rows += ROWS; cut(); });
+    all.addEventListener('click', () => {
+      const less = more.hidden;
+      rows = less ? ROWS : Infinity;
+      cut();
+      if (less) bar.scrollIntoView({ block: 'center' });
+    });
+    new ResizeObserver(cut).observe(grid);
+    return Object.assign(bar, { cut });
+  };
+
   const load = async () => {
     const { date, cards } = await (await fetch(`cards/cards.json?d=${today}`)).json();
     const since = new Date(`${date}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -41,6 +65,7 @@
       grid.append(tile);
       return { c, tile, price: tile.querySelector('b'), move: tile.querySelector('.move') };
     });
+    const bar = shorten(grid);
     const draw = () => {
       let now = 0, then = 0;
       for (const { c, price, move, tile } of tiles) {
@@ -54,9 +79,10 @@
       const d = Math.round((now - then) * 100) / 100;
       total.textContent = usd(now);
       change.textContent = d ? `${d > 0 ? '+' : '−'}${usd(Math.abs(d))} since ${since}` : `as of ${since}`;
+      bar.cut();
     };
     draw();
-    root.replaceChildren(sum, picker(() => root.replaceChildren(...mine)), grid);
+    root.replaceChildren(sum, picker(() => root.replaceChildren(...mine)), grid, bar);
     const mine = [...root.children];
 
     const left = cards.filter(c => c.market && c.price >= LIVE && !saved.live[key(c)]);
@@ -153,7 +179,7 @@
     root.replaceChildren(
       make('h4', { textContent: 'Your cards', tabIndex: -1 }),
       make('p', { className: 'total' }, make('b', { textContent: usd(cards.reduce((sum, c) => sum + c.n * c.price, 0)) }), make('span', { textContent: `${count.toLocaleString('en-US')} cards` })),
-      picker(back, away), grid,
+      picker(back, away), grid, shorten(grid),
     );
     document.body.classList.add('theirs');
     root.firstChild.focus({ preventScroll: true });

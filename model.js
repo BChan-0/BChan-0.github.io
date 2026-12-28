@@ -13,7 +13,7 @@
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 5, 400);
-    // data-light="side" lights from the left
+    // data-light="side" lights from left
     const side = link.dataset.light === 'side';
     const sun = new T.DirectionalLight('#ffffff', side ? 3.4 : 2.1);
     scene.add(new T.HemisphereLight('#dfe4f2', side ? '#3a3f55' : '#7d6b55', side ? 0.55 : 1.35), sun);
@@ -59,7 +59,7 @@
       camera.aspect = w / h;
       camera.lookAt(middle);
       camera.updateProjectionMatrix();
-      // The light follows from over the left shoulder
+      // light from over left
       const left = now.turn - (side ? 1.4 : 0.75);
       sun.position.set(Math.cos(left), side ? 0.45 : 0.9, -Math.sin(left)).multiplyScalar(50);
       renderer.render(scene, camera);
@@ -88,7 +88,7 @@
     canvas.addEventListener('pointerdown', e => {
       e.stopPropagation(); // no ripples from here
       canvas.setPointerCapture(e.pointerId);
-      if (!big()) link.focus({ preventScroll: true }); // so the arrow keys work after touching it
+      if (!big()) link.focus({ preventScroll: true });
       if (!held.size) moved = 0;
       held.set(e.pointerId, e);
       gap = 0;
