@@ -11,116 +11,130 @@
       { id: 'americanah', side: true, back: true, title: 'Americanah', author: 'Chimamanda Ngozi Adichie', year: 2013, size: [20.3, 13.2, 2.5], spine: ['#f1efe9', '#1d2b26', 'serif'],
         google: '9780307962126', link: ['Penguin Random House', 'https://www.penguinrandomhouse.com/books/isbn/9780307455925'],
         notes: [] },
-      { id: 'blame', side: true, back: true, title: 'BLAME!', author: 'Tsutomu Nihei', year: 1997, size: [20.8, 14.8, 2.9], spine: ['#f4f4f2', '#0b0b0b', 'heavy'], art: [0.3, 0.2, 0.36], manga: true,
+      { id: 'blame', side: true, back: true, title: 'BLAME!', author: 'Tsutomu Nihei', year: 1997, end: 2003, size: [20.8, 14.8, 2.9], spine: ['#f4f4f2', '#0b0b0b', 'heavy'], art: [0.3, 0.2, 0.36], manga: true,
         plates: 4, free: ['Kodansha', 'https://kodansha.us/series/blame/#free-preview', 'preview'], link: ['Kodansha', 'https://kodansha.us/series/blame/'],
         notes: [] },
-      { id: 'small-place', side: true, back: true, title: 'A Small Place', author: 'Jamaica Kincaid', year: 1988, size: [20.9, 13.9, 1.1], spine: ['#eeedcb', '#7d1f1d', 'serif'],
+      { id: 'orientalism', back: true, side: true, title: 'Orientalism', author: 'Edward W. Said', year: 1978, size: [20.3, 13, 1.1], spine: ['#16171c', '#e8a13a', 'serif'],
+        link: ['Vintage', 'https://www.penguinrandomhouse.com/books/159783/orientalism-by-edward-w-said/'],
+        notes: [] },
+      { id: 'privilege', back: true, side: true, title: 'Privilege', author: 'Shamus Rahman Khan', year: 2011, size: [20.4, 13.3, 1.1], spine: ['#f1efea', '#b5332e', 'serif'],
+        link: ['Princeton University Press', 'https://press.princeton.edu/books/paperback/9780691156231/privilege'],
+        notes: [] },
+      { id: 'small-place', side: true, back: true, title: 'A Small Place', author: 'Jamaica Kincaid', year: 1988, size: [18.4, 12.2, 1], spine: ['#eeedcb', '#7d1f1d', 'serif'],
         google: '9780374527075', link: ['Farrar, Straus and Giroux', 'https://us.macmillan.com/books/9780374527075/asmallplace'],
         notes: [] },
     ],
     [
-      { id: 'haunted-peak', side: true, back: true, size: [19, 12.7, 1.9], title: 'Haunted Peak', author: 'Ryo Minenami', year: 2026, spine: ['#7c0f3c', '#f3e9d8', 'serif'], art: [0.4, 0.14, 0.36], free: PLUS(100728), link: ['Shueisha', 'https://mangaplus.shueisha.co.jp/titles/100728'],
+      { id: 'haunted-peak', side: true, back: true, size: [19, 12.7, 1.9], title: 'Haunted Peak', author: 'Ryo Minenami', year: 2026, end: 'ongoing', spine: ['#7c0f3c', '#f3e9d8', 'serif'], art: [0.4, 0.14, 0.36], free: PLUS(100728), link: ['Shueisha', 'https://mangaplus.shueisha.co.jp/titles/100728'],
         notes: [] },
-      { id: 'ichi', side: true, size: [19, 12.7, 1.5], back: true, title: 'Ichi the Witch', author: 'Osamu Nishi & Shiro Usazaki', year: 2024, spine: ['#b3161c', '#ffd23e', 'heavy'], art: [0.3, 0.38, 0.4], free: PLUS(100348), link: [VIZ, 'https://www.viz.com/ichi-the-witch'],
+      { id: 'ichi', side: true, size: [19, 12.7, 1.5], back: true, title: 'Ichi the Witch', author: 'Osamu Nishi & Shiro Usazaki', year: 2024, end: 'ongoing', spine: ['#b3161c', '#ffd23e', 'heavy'], art: [0.3, 0.38, 0.4], free: PLUS(100348), link: [VIZ, 'https://www.viz.com/ichi-the-witch'],
         notes: [] },
-      { id: 'spy-family', side: true, size: [19, 12.7, 1.2], back: true, title: 'Spy x Family', author: 'Tatsuya Endo', year: 2019, spine: ['#79a7a3', '#101414', 'heavy'], art: [0.44, 0.13, 0.32], free: PLUS(100056), link: [VIZ, 'https://www.viz.com/spy-x-family'],
+      { id: 'spy-family', side: true, size: [19, 12.7, 1.2], back: true, title: 'Spy x Family', author: 'Tatsuya Endo', year: 2019, end: 'ongoing', spine: ['#79a7a3', '#101414', 'heavy'], art: [0.44, 0.13, 0.32], free: PLUS(100056), link: [VIZ, 'https://www.viz.com/spy-x-family'],
         notes: [] },
-      { id: 'graykeith', title: 'Graykeith: Translator Daemonica', author: 'Natsuki Hokami', year: 2026, spine: ['#1d2a55', '#e9c766', 'serif'], art: [0.28, 0.3, 0.4], free: PLUS(100822), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/graykeith-translator-daemonica'],
+      { id: 'graykeith', title: 'Graykeith: Translator Daemonica', author: 'Natsuki Hokami', year: 2026, end: 'ongoing', spine: ['#1d2a55', '#e9c766', 'serif'], art: [0.28, 0.3, 0.4], free: PLUS(100822), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/graykeith-translator-daemonica'],
         notes: [] },
-      { id: 'ruri', side: true, back: true, size: [19, 12.7, 1.7], title: 'RuriDragon', author: 'Masaoki Shindo', year: 2022, spine: ['#f6f5f7', '#e0207c', 'heavy'], art: [0.3, 0.14, 0.4], google: '9781974753130', free: PLUS(100196), link: [VIZ, 'https://www.viz.com/ruridragon'],
+      { id: 'ruri', side: true, back: true, size: [19, 12.7, 1.7], title: 'RuriDragon', author: 'Masaoki Shindo', year: 2022, end: 'ongoing', spine: ['#f6f5f7', '#e0207c', 'heavy'], art: [0.3, 0.14, 0.4], google: '9781974753130', free: PLUS(100196), link: [VIZ, 'https://www.viz.com/ruridragon'],
         notes: [] },
-      { id: 'bug-ego', side: true, back: true, size: [19, 12.7, 1.5], title: 'Bug Ego', author: 'ONE & Kiyoto Shitara', year: 2023, spine: ['#0c4a50', '#d8e05a', 'heavy'], art: [0.05, 0.27, 0.42], free: PLUS(100394), link: [VIZ, 'https://www.viz.com/bug-ego'],
+      { id: 'bug-ego', side: true, back: true, size: [19, 12.7, 1.5], title: 'Bug Ego', author: 'ONE & Kiyoto Shitara', year: 2023, end: 'ongoing', spine: ['#0c4a50', '#d8e05a', 'heavy'], art: [0.05, 0.27, 0.42], free: PLUS(100394), link: [VIZ, 'https://www.viz.com/bug-ego'],
         notes: [] },
-      { id: 'mha', side: true, size: [19, 12.7, 1.5], back: true, title: 'My Hero Academia', author: 'Kohei Horikoshi', year: 2014, spine: ['#f3cf1d', '#c4161c', 'heavy'], art: [0.5, 0.25, 0.42], free: PLUS(100017), link: [VIZ, 'https://www.viz.com/my-hero-academia'],
+      { id: 'mha', side: true, size: [19, 12.7, 1.5], back: true, title: 'My Hero Academia', author: 'Kohei Horikoshi', year: 2014, end: 2024, spine: ['#f3cf1d', '#c4161c', 'heavy'], art: [0.5, 0.25, 0.42], free: PLUS(100017), link: [VIZ, 'https://www.viz.com/my-hero-academia'],
         notes: [] },
-      { id: 'aot', back: true, side: true, size: [19, 12.7, 1.7], title: 'Attack on Titan', author: 'Hajime Isayama', year: 2009, spine: ['#2b2f33', '#e9e4da', 'serif'], art: [0.3, 0.25, 0.5], link: ['Kodansha', 'https://www.penguinrandomhouse.com/books/isbn/9781612620244'],
+      { id: 'aot', back: true, side: true, size: [19, 12.7, 1.7], title: 'Attack on Titan', author: 'Hajime Isayama', year: 2009, end: 2021, spine: ['#2b2f33', '#e9e4da', 'serif'], art: [0.3, 0.25, 0.5], link: ['Kodansha', 'https://www.penguinrandomhouse.com/books/isbn/9781612620244'],
         notes: [] },
-      { id: 'haikyuu', side: true, back: true, size: [19, 12.7, 1.5], title: 'Haikyu!!', author: 'Haruichi Furudate', year: 2012, spine: ['#f7f5f1', '#ef7d1a', 'heavy'], art: [0.38, 0.12, 0.36], free: PLUS(100014), link: [VIZ, 'https://www.viz.com/haikyu'],
+      { id: 'haikyuu', side: true, back: true, size: [19, 12.7, 1.5], title: 'Haikyu!!', author: 'Haruichi Furudate', year: 2012, end: 2020, spine: ['#f7f5f1', '#ef7d1a', 'heavy'], art: [0.38, 0.12, 0.36], free: PLUS(100014), link: [VIZ, 'https://www.viz.com/haikyu'],
         notes: [] },
-      { id: 'vigilantes', side: true, size: [19, 12.7, 1.8], back: true, title: 'My Hero Academia: Vigilantes', author: 'Hideyuki Furuhashi & Betten Court', year: 2016, spine: ['#5b2a72', '#f0b429', 'heavy'], art: [0.28, 0.3, 0.42], free: PLUS(200035), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/my-hero-academia-vigilantes'],
+      { id: 'vigilantes', side: true, size: [19, 12.7, 1.8], back: true, title: 'My Hero Academia: Vigilantes', author: 'Hideyuki Furuhashi & Betten Court', year: 2016, end: 2022, spine: ['#5b2a72', '#f0b429', 'heavy'], art: [0.28, 0.3, 0.42], free: PLUS(200035), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/my-hero-academia-vigilantes'],
         notes: [] },
-      { id: 'horimiya', side: true, back: true, size: [19, 12.7, 1.2], title: 'Horimiya', author: 'HERO & Daisuke Hagiwara', year: 2011, spine: ['#fbf9fa', '#d63f7c', 'serif'], art: [0.52, 0.12, 0.36], link: ['Yen Press', 'https://yenpress.com/series/horimiya'],
+      { id: 'horimiya', side: true, back: true, size: [19, 12.7, 1.2], title: 'Horimiya', author: 'HERO & Daisuke Hagiwara', year: 2011, end: 2021, spine: ['#fbf9fa', '#d63f7c', 'serif'], art: [0.52, 0.12, 0.36], link: ['Yen Press', 'https://yenpress.com/series/horimiya'],
         notes: [] },
-      { id: 'naruto', side: true, back: true, size: [19, 12.7, 1.3], title: 'Naruto', author: 'Masashi Kishimoto', year: 1999, spine: ['#f08a1c', '#1b2f7d', 'heavy'], art: [0.4, 0.18, 0.36], free: PLUS(100018), link: [VIZ, 'https://www.viz.com/naruto'],
+      { id: 'naruto', side: true, back: true, size: [19, 12.7, 1.3], title: 'Naruto', author: 'Masashi Kishimoto', year: 1999, end: 2014, spine: ['#f08a1c', '#1b2f7d', 'heavy'], art: [0.4, 0.18, 0.36], free: PLUS(100018), link: [VIZ, 'https://www.viz.com/naruto'],
         notes: [] },
-      { id: 'dragon-ball', side: true, back: true, size: [19, 12.7, 3], title: 'Dragon Ball', author: 'Akira Toriyama', year: 1984, spine: ['#c8171e', '#ffd21f', 'heavy'], art: [0.34, 0.36, 0.34], free: PLUS(100011), link: [VIZ, 'https://www.viz.com/dragon-ball'],
+      { id: 'dragon-ball', side: true, back: true, size: [19, 12.7, 3], title: 'Dragon Ball', author: 'Akira Toriyama', year: 1984, end: 1995, spine: ['#c8171e', '#ffd21f', 'heavy'], art: [0.34, 0.36, 0.34], free: PLUS(100011), link: [VIZ, 'https://www.viz.com/dragon-ball'],
         notes: [] },
-      { id: 'opm', side: true, back: true, size: [19, 12.7, 1.7], title: 'One-Punch Man', author: 'ONE & Yusuke Murata', year: 2012, spine: ['#c9a531', '#141414', 'heavy'], art: [0.4, 0.14, 0.36], link: [VIZ, 'https://www.viz.com/one-punch-man'],
+      { id: 'opm', side: true, back: true, size: [19, 12.7, 1.7], title: 'One-Punch Man', author: 'ONE & Yusuke Murata', year: 2012, end: 'ongoing', spine: ['#c9a531', '#141414', 'heavy'], art: [0.4, 0.14, 0.36], link: [VIZ, 'https://www.viz.com/one-punch-man'],
         notes: [] },
-      { id: 'death-note', side: true, back: true, size: [19, 12.7, 1.6], title: 'Death Note', author: 'Tsugumi Ohba & Takeshi Obata', year: 2003, spine: ['#0c0c0e', '#e8e6ea', 'serif'], art: [0.4, 0.24, 0.32], free: PLUS(100008), link: [VIZ, 'https://www.viz.com/death-note'],
+      { id: 'death-note', side: true, back: true, size: [19, 12.7, 1.6], title: 'Death Note', author: 'Tsugumi Ohba & Takeshi Obata', year: 2003, end: 2006, spine: ['#0c0c0e', '#e8e6ea', 'serif'], art: [0.4, 0.24, 0.32], free: PLUS(100008), link: [VIZ, 'https://www.viz.com/death-note'],
         notes: [] },
-      { id: 'chainsaw-man', side: true, size: [19, 12.7, 1.7], back: true, title: 'Chainsaw Man', author: 'Tatsuki Fujimoto', year: 2018, spine: ['#e2571d', '#f4e93a', 'heavy'], art: [0.3, 0.3, 0.42], free: PLUS(100037), link: [VIZ, 'https://www.viz.com/chainsaw-man'],
+      { id: 'chainsaw-man', side: true, size: [19, 12.7, 1.7], back: true, title: 'Chainsaw Man', author: 'Tatsuki Fujimoto', year: 2018, end: 2026, spine: ['#e2571d', '#f4e93a', 'heavy'], art: [0.3, 0.3, 0.42], free: PLUS(100037), link: [VIZ, 'https://www.viz.com/chainsaw-man'],
         notes: [] },
-      { id: 'demon-slayer', back: true, side: true, size: [19, 12.7, 1.7], title: 'Demon Slayer', author: 'Koyoharu Gotouge', year: 2016, spine: ['#14120f', '#f0a32a', 'heavy'], art: [0.46, 0.2, 0.4], free: PLUS(100009), link: [VIZ, 'https://www.viz.com/demon-slayer-kimetsu-no-yaiba'],
+      { id: 'demon-slayer', back: true, side: true, size: [19, 12.7, 1.7], title: 'Demon Slayer', author: 'Koyoharu Gotouge', year: 2016, end: 2020, spine: ['#14120f', '#f0a32a', 'heavy'], art: [0.46, 0.2, 0.4], free: PLUS(100009), link: [VIZ, 'https://www.viz.com/demon-slayer-kimetsu-no-yaiba'],
         notes: [] },
-      { id: 'oshi', back: true, side: true, size: [19, 12.7, 2], title: 'Oshi no Ko', author: 'Aka Akasaka & Mengo Yokoyari', year: 2020, spine: ['#f4f2f3', '#d93a8a', 'heavy'], art: [0.3, 0.2, 0.4], link: ['Yen Press', 'https://yenpress.com/series/oshi-no-ko'],
+      { id: 'oshi', back: true, side: true, size: [19, 12.7, 2], title: 'Oshi no Ko', author: 'Aka Akasaka & Mengo Yokoyari', year: 2020, end: 2024, spine: ['#f4f2f3', '#d93a8a', 'heavy'], art: [0.3, 0.2, 0.4], link: ['Yen Press', 'https://yenpress.com/series/oshi-no-ko'],
         notes: [] },
-      { id: 'jjk-modulo', back: true, side: true, size: [19, 12.7, 1.3], title: 'Jujutsu Kaisen Modulo', author: 'Gege Akutami & Yuji Iwasaki', year: 2025, spine: ['#f2f3f5', '#1c4fa0', 'heavy'], art: [0.3, 0.3, 0.4], link: [VIZ, 'https://www.viz.com/shonenjump/chapters/jujutsu-kaisen-modulo'],
+      { id: 'jjk-modulo', back: true, side: true, size: [19, 12.7, 1.3], title: 'Jujutsu Kaisen Modulo', author: 'Gege Akutami & Yuji Iwasaki', year: 2025, end: 2026, spine: ['#f2f3f5', '#1c4fa0', 'heavy'], art: [0.3, 0.3, 0.4], link: [VIZ, 'https://www.viz.com/shonenjump/chapters/jujutsu-kaisen-modulo'],
         notes: [] },
-      { id: 'kimi', back: true, side: true, size: [19, 12.7, 1.7], title: 'Kimi ni Todoke', author: 'Karuho Shiina', year: 2006, spine: ['#f6f4f2', '#d8344a', 'serif'], art: [0.3, 0.2, 0.4], link: [VIZ, 'https://www.viz.com/kimi-ni-todoke-from-me-to-you'],
+      { id: 'kimi', back: true, side: true, size: [19, 12.7, 1.7], title: 'Kimi ni Todoke', author: 'Karuho Shiina', year: 2006, end: 2017, spine: ['#f6f4f2', '#d8344a', 'serif'], art: [0.3, 0.2, 0.4], link: [VIZ, 'https://www.viz.com/kimi-ni-todoke-from-me-to-you'],
         notes: [] },
-      { id: 'kagurabachi', side: true, size: [19, 12.7, 1.5], back: true, title: 'Kagurabachi', author: 'Takeru Hokazono', year: 2023, spine: ['#0f0d0d', '#f2efe8', 'heavy'], art: [0.42, 0.3, 0.3], free: PLUS(100274), link: [VIZ, 'https://www.viz.com/kagurabachi'],
+      { id: 'isekai', side: true, size: [19, 12.7, 1.5], title: 'No Longer Allowed in Another World', author: 'Hiroshi Noda & Takahiro Wakamatsu', year: 2019, end: 'ongoing', spine: ['#f4f3f0', '#d42a2a', 'heavy'], art: [0.3, 0.3, 0.4], link: ['Seven Seas', 'https://sevenseasentertainment.com/series/no-longer-allowed-in-another-world/'],
+        notes: [] },
+      { id: 'highserk', back: true, side: true, size: [18.2, 12.8, 1.7], title: 'Highserk Senki', author: 'Torutonen', year: 2022, end: 'ongoing', spine: ['#101014', '#e9e4dc', 'serif'], art: [0.3, 0.3, 0.4], free: ['Nico Nico Manga', 'https://manga.nicovideo.jp/comic/58990'], link: ['Kodansha', 'https://manga.nicovideo.jp/comic/58990'],
+        notes: [] },
+      { id: 'boruto', back: true, side: true, size: [19, 12.7, 1], title: 'Boruto: Two Blue Vortex', author: 'Masashi Kishimoto & Mikio Ikemoto', year: 2023, end: 'ongoing', spine: ['#f6f7f8', '#12a5dc', 'heavy'], art: [0.3, 0.3, 0.4], link: [VIZ, 'https://www.viz.com/shonenjump/chapters/boruto-two-blue-vortex'],
+        notes: [] },
+      { id: 'kagurabachi', side: true, size: [19, 12.7, 1.5], back: true, title: 'Kagurabachi', author: 'Takeru Hokazono', year: 2023, end: 'ongoing', spine: ['#0f0d0d', '#f2efe8', 'heavy'], art: [0.42, 0.3, 0.3], free: PLUS(100274), link: [VIZ, 'https://www.viz.com/kagurabachi'],
         notes: [] },
     ].map(MANGA),
     [
-      { id: 'cote', back: true, side: true, title: 'Classroom of the Elite', author: 'Syougo Kinugasa', year: 2015, size: [18, 12.7, 2.7], spine: ['#f4f4f6', '#b01e2e', 'heavy'],
+      { id: 'cote', back: true, side: true, title: 'Classroom of the Elite', author: 'Syougo Kinugasa', year: 2015, end: 'ongoing', size: [18, 12.7, 2.7], spine: ['#f4f4f6', '#b01e2e', 'heavy'],
         link: ['Seven Seas', 'https://sevenseasentertainment.com/series/classroom-of-the-elite-light-novel/'],
         notes: [] },
       ...[
-        { id: 'watf', side: true, back: true, size: [19.8, 13.8, 1], title: 'The World After the Fall', author: 'singNsong', year: 2022, spine: ['#31456b', '#eef2f8', 'serif'], free: ['WEBTOON', 'https://www.webtoons.com/en/action/the-world-after-the-fall/list?title_no=4011'], link: ['Yen Press', 'https://yenpress.com/series/the-world-after-the-fall'],
+        { id: 'watf', side: true, back: true, size: [19.8, 13.8, 1], title: 'The World After the Fall', author: 'singNsong', year: 2022, end: 'ongoing', spine: ['#31456b', '#eef2f8', 'serif'], free: ['WEBTOON', 'https://www.webtoons.com/en/action/the-world-after-the-fall/list?title_no=4011'], link: ['Yen Press', 'https://yenpress.com/series/the-world-after-the-fall'],
           notes: [] },
-        { id: 'orv', back: true, side: true, size: [19.8, 13.8, 1.3], title: 'Omniscient Reader’s Viewpoint', author: 'singNsong', year: 2018, spine: ['#101012', '#cfd0d6', 'serif'], google: '9798400903533', link: ['Yen Press', 'https://yenpress.com/series/omniscient-reader-s-viewpoint-novel'],
+        { id: 'orv', back: true, side: true, size: [19.8, 13.8, 1.3], title: 'Omniscient Reader’s Viewpoint', author: 'singNsong', year: 2018, end: 2020, spine: ['#101012', '#cfd0d6', 'serif'], google: '9798400903533', link: ['Yen Press', 'https://yenpress.com/series/omniscient-reader-s-viewpoint-novel'],
           notes: [] },
-        { id: 'true-beauty', side: true, back: true, size: [19.8, 13.8, 1.7], title: 'True Beauty', author: 'Yaongyi', year: 2018, spine: ['#d98f82', '#4a1626', 'serif'], art: [0.32, 0.22, 0.4], link: ['WEBTOON', 'https://www.webtoons.com/en/drama/truebeauty/list?title_no=1436'],
+        { id: 'true-beauty', side: true, back: true, size: [19.8, 13.8, 1.7], title: 'True Beauty', author: 'Yaongyi', year: 2018, end: 2023, spine: ['#d98f82', '#4a1626', 'serif'], art: [0.32, 0.22, 0.4], link: ['WEBTOON', 'https://www.webtoons.com/en/drama/truebeauty/list?title_no=1436'],
           notes: [] },
-        { id: 'return-player', title: 'Return to Player', author: 'UMKY & SEHON', year: 2020, spine: ['#141c4a', '#9fc0ff', 'heavy'], art: [0.36, 0.25, 0.36], link: ['WEBTOON', 'https://www.webtoons.com/en/action/return-to-player/list?title_no=2574'],
+        { id: 'return-player', title: 'Return to Player', author: 'UMKY & SEHON', year: 2020, end: 2025, spine: ['#141c4a', '#9fc0ff', 'heavy'], art: [0.36, 0.25, 0.36], link: ['WEBTOON', 'https://www.webtoons.com/en/action/return-to-player/list?title_no=2574'],
+          notes: [] },
+        { id: 'solo', back: true, side: true, size: [19.8, 13.8, 1.8], title: 'Solo Leveling', author: 'Chugong & DUBU', year: 2018, end: 2021, spine: ['#17162a', '#c9c4f2', 'serif'], art: [0.3, 0.2, 0.4], link: ['Yen Press', 'https://yenpress.com/series/solo-leveling-comic'],
           notes: [] },
       ].map(TOON),
       ...[
-        { id: 'beat-motion', side: true, back: true, size: [19, 12.7, 1.4], title: 'Beat & Motion', author: 'Naoki Fujita', year: 2023, spine: ['#cf1fb0', '#ffffff', 'heavy'], art: [0.48, 0.14, 0.38], free: PLUS(100228), link: [VIZ, 'https://www.viz.com/beat-motion'],
+        { id: 'beat-motion', side: true, back: true, size: [19, 12.7, 1.4], title: 'Beat & Motion', author: 'Naoki Fujita', year: 2023, end: 2025, spine: ['#cf1fb0', '#ffffff', 'heavy'], art: [0.48, 0.14, 0.38], free: PLUS(100228), link: [VIZ, 'https://www.viz.com/beat-motion'],
           notes: [] },
-        { id: 'astro-baby', back: true, side: true, size: [19, 12.7, 2], title: 'Astro Baby', author: 'Shiro Moriya', year: 2024, spine: ['#d8141c', '#ffffff', 'heavy'], art: [0.42, 0.1, 0.38], free: PLUS(100293), link: [VIZ, 'https://www.viz.com/astro-baby'],
+        { id: 'astro-baby', back: true, side: true, size: [19, 12.7, 2], title: 'Astro Baby', author: 'Shiro Moriya', year: 2024, end: 2025, spine: ['#d8141c', '#ffffff', 'heavy'], art: [0.42, 0.1, 0.38], free: PLUS(100293), link: [VIZ, 'https://www.viz.com/astro-baby'],
           notes: [] },
-        { id: 'dr-stone', side: true, size: [19, 12.7, 1.1], back: true, title: 'Dr. STONE', author: 'Riichiro Inagaki & Boichi', year: 2017, spine: ['#e6e8da', '#3c6b35', 'heavy'], art: [0.42, 0.14, 0.4], free: PLUS(100010), link: [VIZ, 'https://www.viz.com/dr-stone'],
+        { id: 'dr-stone', side: true, size: [19, 12.7, 1.1], back: true, title: 'Dr. STONE', author: 'Riichiro Inagaki & Boichi', year: 2017, end: 2022, spine: ['#e6e8da', '#3c6b35', 'heavy'], art: [0.42, 0.14, 0.4], free: PLUS(100010), link: [VIZ, 'https://www.viz.com/dr-stone'],
           notes: [] },
         { id: 'earthchild', side: true, size: [19, 12.7, 1.6], title: 'Earthchild', author: 'Hideo Shinkai', year: 2022, spine: ['#2f7fb8', '#ffffff', 'heavy'], art: [0.4, 0.32, 0.44], free: PLUS(100186), link: [VIZ, 'https://www.viz.com/earthchild'],
           notes: [] },
-        { id: 'jjk', side: true, size: [19, 12.7, 1.1], back: true, title: 'Jujutsu Kaisen', author: 'Gege Akutami', year: 2018, spine: ['#10201f', '#d7e6df', 'heavy'], art: [0.32, 0.28, 0.4], free: PLUS(100034), link: [VIZ, 'https://www.viz.com/jujutsu-kaisen'],
+        { id: 'jjk', side: true, size: [19, 12.7, 1.1], back: true, title: 'Jujutsu Kaisen', author: 'Gege Akutami', year: 2018, end: 2024, spine: ['#10201f', '#d7e6df', 'heavy'], art: [0.32, 0.28, 0.4], free: PLUS(100034), link: [VIZ, 'https://www.viz.com/jujutsu-kaisen'],
           notes: [] },
-        { id: 'marshal-king', side: true, back: true, size: [19, 12.7, 1.2], title: 'The Marshal King', author: 'Boichi', year: 2025, spine: ['#3b2c1c', '#e9d7a4', 'serif'], art: [0.2, 0.2, 0.4], free: PLUS(100437), link: [VIZ, 'https://www.viz.com/the-marshal-king'],
+        { id: 'marshal-king', side: true, back: true, size: [19, 12.7, 1.2], title: 'The Marshal King', author: 'Boichi', year: 2025, end: 2026, spine: ['#3b2c1c', '#e9d7a4', 'serif'], art: [0.2, 0.2, 0.4], free: PLUS(100437), link: [VIZ, 'https://www.viz.com/the-marshal-king'],
           notes: [] },
-        { id: 'otr', side: true, back: true, size: [19, 12.7, 1.6], title: 'OTR of the Flame', author: 'Yuki Kawaguchi', year: 2025, spine: ['#9c1218', '#ffd9a0', 'heavy'], art: [0.3, 0.36, 0.42], free: PLUS(100493), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/otr-of-the-flame'],
+        { id: 'otr', side: true, back: true, size: [19, 12.7, 1.6], title: 'OTR of the Flame', author: 'Yuki Kawaguchi', year: 2025, end: 2026, spine: ['#9c1218', '#ffd9a0', 'heavy'], art: [0.3, 0.36, 0.42], free: PLUS(100493), link: [VIZ, 'https://www.viz.com/shonenjump/chapters/otr-of-the-flame'],
           notes: [] },
-        { id: 'shojo-null', side: true, back: true, size: [19, 12.7, 1.1], title: 'Shojo Null', author: 'Kanae Nakanishi & Akimasa Tokunaga', year: 2023, spine: ['#4c6b6b', '#eef5f2', 'serif'], art: [0.36, 0.16, 0.4], free: PLUS(100263), link: [VIZ, 'https://www.viz.com/shojo-null'],
+        { id: 'shojo-null', side: true, back: true, size: [19, 12.7, 1.1], title: 'Shojo Null', author: 'Kanae Nakanishi & Akimasa Tokunaga', year: 2023, end: 2024, spine: ['#4c6b6b', '#eef5f2', 'serif'], art: [0.36, 0.16, 0.4], free: PLUS(100263), link: [VIZ, 'https://www.viz.com/shojo-null'],
           notes: [] },
         { id: 'tenmaku', back: true, title: 'Tenmaku Cinema', author: 'Yuto Tsukuda & Shun Saeki', year: 2023, spine: ['#1f2350', '#e8ecff', 'heavy'], art: [0.34, 0.16, 0.4], free: PLUS(100239), link: [VIZ, 'https://www.viz.com/tenmaku-cinema'],
           notes: [] },
-        { id: 'wild-strawberry', side: true, size: [19, 12.7, 1.5], back: true, title: 'Wild Strawberry', author: 'Ire Yonemoto', year: 2023, spine: ['#f8f7f5', '#5a2a7a', 'serif'], art: [0.42, 0.18, 0.4], free: PLUS(100257), link: [VIZ, 'https://www.viz.com/wild-strawberry'],
+        { id: 'wild-strawberry', side: true, size: [19, 12.7, 1.5], back: true, title: 'Wild Strawberry', author: 'Ire Yonemoto', year: 2023, end: 2025, spine: ['#f8f7f5', '#5a2a7a', 'serif'], art: [0.42, 0.18, 0.4], free: PLUS(100257), link: [VIZ, 'https://www.viz.com/wild-strawberry'],
           notes: [] },
-        { id: 'masamune', back: true, side: true, size: [19, 12.7, 1.3], title: 'Masamune-kun’s Revenge', author: 'Hazuki Takeoka & Tiv', year: 2012, spine: ['#f7f3f4', '#d2335c', 'heavy'], art: [0.3, 0.2, 0.4], link: ['Seven Seas', 'https://sevenseasentertainment.com/series/masamune-kuns-revenge/'],
+        { id: 'masamune', back: true, side: true, size: [19, 12.7, 1.3], title: 'Masamune-kun’s Revenge', author: 'Hazuki Takeoka & Tiv', year: 2012, end: 2018, spine: ['#f7f3f4', '#d2335c', 'heavy'], art: [0.3, 0.2, 0.4], link: ['Seven Seas', 'https://sevenseasentertainment.com/series/masamune-kuns-revenge/'],
           notes: [] },
-        { id: 'bungo', back: true, side: true, size: [19, 12.7, 1.3], title: 'Bungo Stray Dogs', author: 'Kafka Asagiri & Sango Harukawa', year: 2012, spine: ['#1c1d24', '#e6e2d6', 'serif'], art: [0.3, 0.2, 0.4], link: ['Yen Press', 'https://yenpress.com/series/bungo-stray-dogs'],
+        { id: 'bungo', back: true, side: true, size: [19, 12.7, 1.3], title: 'Bungo Stray Dogs', author: 'Kafka Asagiri & Sango Harukawa', year: 2012, end: 'ongoing', spine: ['#1c1d24', '#e6e2d6', 'serif'], art: [0.3, 0.2, 0.4], link: ['Yen Press', 'https://yenpress.com/series/bungo-stray-dogs'],
           notes: [] },
-        { id: 'komi', back: true, side: true, size: [19, 12.7, 1.8], title: 'Komi Can’t Communicate', author: 'Tomohito Oda', year: 2016, spine: ['#f6f6f4', '#5b3fa0', 'heavy'], art: [0.3, 0.2, 0.4], link: [VIZ, 'https://www.viz.com/komi-can-t-communicate'],
+        { id: 'komi', back: true, side: true, size: [19, 12.7, 1.8], title: 'Komi Can’t Communicate', author: 'Tomohito Oda', year: 2016, end: 2025, spine: ['#f6f6f4', '#5b3fa0', 'heavy'], art: [0.3, 0.2, 0.4], link: [VIZ, 'https://www.viz.com/komi-can-t-communicate'],
           notes: [] },
-        { id: 'kubo', side: true, back: true, size: [19, 12.7, 1.1], title: 'Kubo Won’t Let Me Be Invisible', author: 'Nene Yukimori', year: 2019, spine: ['#f6eef0', '#e0508a', 'heavy'], art: [0.4, 0.18, 0.36], free: PLUS(100170), link: [VIZ, 'https://www.viz.com/kubo-won-t-let-me-be-invisible'],
+        { id: 'kubo', side: true, back: true, size: [19, 12.7, 1.1], title: 'Kubo Won’t Let Me Be Invisible', author: 'Nene Yukimori', year: 2019, end: 2023, spine: ['#f6eef0', '#e0508a', 'heavy'], art: [0.4, 0.18, 0.36], free: PLUS(100170), link: [VIZ, 'https://www.viz.com/kubo-won-t-let-me-be-invisible'],
           notes: [] },
       ].map(MANGA),
     ],
     [ // stack, bottom to top
-      { id: 'maybe', back: true, side: true, size: [19.8, 13.7, 1.6], title: 'Maybe Meant to Be', author: 'honeyskein & damcho', year: 2022, spine: ['#f3e4e2', '#c2486a', 'serif'], art: [0.3, 0.1, 0.4], turn: 3, shift: 0, link: ['WEBTOON', 'https://www.webtoons.com/en/romance/maybe-meant-to-be/list?title_no=4208'],
+      { id: 'maybe', back: true, side: true, size: [19.8, 13.7, 1.6], title: 'Maybe Meant to Be', author: 'honeyskein & damcho', year: 2022, end: 2025, spine: ['#f3e4e2', '#c2486a', 'serif'], art: [0.3, 0.1, 0.4], turn: 3, shift: 0, link: ['WEBTOON', 'https://www.webtoons.com/en/romance/maybe-meant-to-be/list?title_no=4208'],
         notes: [] },
-      { id: 'runway', down: true, side: true, back: true, size: [19.8, 13.7, 1.1], title: 'The Runway', author: 'Domi & Nokdu', year: 2021, spine: ['#8d5a5c', '#fff1e6', 'serif'], art: [0.3, 0.2, 0.4], turn: -7, shift: 1.9, link: ['WEBTOON', 'https://www.webtoons.com/en/romance/the-runway/list?title_no=3691'],
+      { id: 'runway', down: true, side: true, back: true, size: [19.8, 13.7, 1.1], title: 'The Runway', author: 'Domi & Nokdu', year: 2021, end: 2023, spine: ['#8d5a5c', '#fff1e6', 'serif'], art: [0.3, 0.2, 0.4], turn: -7, shift: 1.9, link: ['WEBTOON', 'https://www.webtoons.com/en/romance/the-runway/list?title_no=3691'],
         notes: [] },
-      { id: 'mage', title: 'Mage & Demon Queen', author: 'Color_LES', year: 2018, spine: ['#4a0d18', '#f4c9cf', 'serif'], art: [0.1, 0.3, 0.4], turn: 5, shift: 0.4, link: ['WEBTOON', 'https://www.webtoons.com/en/comedy/mage-and-demon-queen/list?title_no=1438'],
+      { id: 'mage', title: 'Mage & Demon Queen', author: 'Color_LES', year: 2018, end: 2023, spine: ['#4a0d18', '#f4c9cf', 'serif'], art: [0.1, 0.3, 0.4], turn: 5, shift: 0.4, link: ['WEBTOON', 'https://www.webtoons.com/en/comedy/mage-and-demon-queen/list?title_no=1438'],
         notes: [] },
       { id: 'carl', title: 'Carl', author: 'Hussein Traboulsi', year: 2017, spine: ['#c9252a', '#ffffff', 'heavy'], art: [0.3, 0.2, 0.4], turn: -5, shift: 1.5, link: ['WEBTOON', 'https://www.webtoons.com/en/slice-of-life/carl/list?title_no=1216'],
         notes: [] },
-      { id: 'unordinary', back: true, side: true, size: [19.8, 13.7, 1.6], title: 'unOrdinary', author: 'uru-chan', year: 2016, turn: 8, shift: -0.4, spine: ['#e8742c', '#ffffff', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/super-hero/unordinary/list?title_no=679'], link: ['HarperCollins', 'https://www.harpercollins.com/products/unordinary-volume-1-uru-chan'],
+      { id: 'unordinary', back: true, side: true, size: [19.8, 13.7, 1.6], title: 'unOrdinary', author: 'uru-chan', year: 2016, end: 'ongoing', turn: 8, shift: -0.4, spine: ['#e8742c', '#ffffff', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/super-hero/unordinary/list?title_no=679'], link: ['HarperCollins', 'https://www.harpercollins.com/products/unordinary-volume-1-uru-chan'],
         notes: [] },
-      { id: 'i-love-yoo', title: 'I Love Yoo', author: 'Quimchee', year: 2017, turn: -9, shift: 1.2, spine: ['#f59a1c', '#2a0f12', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'], link: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'],
+      { id: 'i-love-yoo', title: 'I Love Yoo', author: 'Quimchee', year: 2017, end: 'ongoing', turn: -9, shift: 1.2, spine: ['#f59a1c', '#2a0f12', 'heavy'], free: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'], link: ['WEBTOON', 'https://www.webtoons.com/en/drama/i-love-yoo/list?title_no=986'],
         notes: [] },
-      { id: 'gohs', side: true, back: true, size: [19.8, 13.7, 1.6], title: 'The God of High School', author: 'Yongje Park', year: 2011, spine: ['#f2f0ec', '#c51f1f', 'heavy'], art: [0.5, 0.4, 0.4], turn: 6, shift: 0.3, link: ['WEBTOON', 'https://www.webtoons.com/en/action/the-god-of-high-school/list?title_no=66'],
+      { id: 'gohs', side: true, back: true, size: [19.8, 13.7, 1.6], title: 'The God of High School', author: 'Yongje Park', year: 2011, end: 2022, spine: ['#f2f0ec', '#c51f1f', 'heavy'], art: [0.5, 0.4, 0.4], turn: 6, shift: 0.3, link: ['WEBTOON', 'https://www.webtoons.com/en/action/the-god-of-high-school/list?title_no=66'],
         notes: [] },
     ].map(b => ({ size: [19.8, 13.7, 1.9], ...b })),
   ];
@@ -432,7 +446,8 @@
       // shelving order
       const [novels, second, third] = groups, F = 4000, cx = room / scale / 2;
       const stack = pile.reduce((a, s) => a + s.t + 0.02, 0);
-      let middle = 0, from = 0, far = 10, heads = moved ? rows.map((r, n) => n === holds ? 22 : [21.5, 20.5][n] || 21.1) : [21.5, 20.5, 21.1];
+      const clear = (r, n) => Math.round(Math.max(19.5, ...r.filter(s => !pile.includes(s)).map(s => s.h + 1.3), n === holds ? stack + 2.5 : 0) * 10) / 10; // room over the tallest book
+      let middle = 0, from = 0, far = 10, heads = moved ? rows.map(clear) : [21.6, 20.3, 21.1];
       const TOP = ['orv', 'naruto', 'haikyuu', 'true-beauty', 'horimiya', 'kimi', 'dragon-ball', 'spy-family', 'tenmaku']; // only these go up
       const frame = () => {
         let y = heads.reduce((a, b) => a + b + THICK, 0);
@@ -493,12 +508,13 @@
         const made = plan();
         rows = made.rows;
         holds = made.at;
-        if (made.tall.join() === heads.join()) break;
-        heads = made.tall;
+        const tall = rows.map(clear);
+        if (tall.join() === heads.join()) break;
+        heads = tall;
       }
       place();
       const low = floors.at(-1);
-      const ys = [seen(0, floors[0] + 21.3, FRONT, F, F)[1], seen(far, floors[0] + 21.3, -DEEP, F, F)[1], seen(-40, low - THICK, 0, F, F)[1], seen(far, low - THICK, 0, F, F)[1]];
+      const ys = [seen(0, floors[0] + heads[0], FRONT, F, F)[1], seen(far, floors[0] + heads[0], -DEEP, F, F)[1], seen(-40, low - THICK, 0, F, F)[1], seen(far, low - THICK, 0, F, F)[1]];
       const top = Math.min(...ys) - 8;
       W = Math.max(room + gutter, root.closest('.panel').clientWidth); // the whole width, for carrying books
       H = Math.round(Math.max(...ys) - top + 14);
@@ -620,9 +636,10 @@
       }
       return found;
     };
-    view.addEventListener('pointermove', e => { if (over && !press && e.pointerType === 'mouse') heat(under(e)); });
+    const live = s => s && (over || (performance.now() - began) / 1000 > rows.findIndex(r => r.includes(s)) * ROW + SLIDE + 0.85) ? s : null; // once its own shelf has landed
+    view.addEventListener('pointermove', e => { if (!press && e.pointerType === 'mouse') heat(live(under(e))); });
     view.addEventListener('pointerleave', () => heat(null));
-    view.addEventListener('click', e => { const s = over && !dragged && under(e); if (s) { heat(null); read(s.b, s.key); } });
+    view.addEventListener('click', e => { const s = !dragged && live(under(e)); if (s) { heat(null); read(s.b, s.key); } });
 
     /* ---- Moving books ---- */
     let press = null, drop = null, dragged = false;
@@ -709,8 +726,7 @@
       drop = null;
       sheer(s, false);
       view.style.cursor = '';
-      place();
-      brace();
+      settle(); // shelves make room for what stands on them
       point();
       wake();
     };
@@ -762,7 +778,7 @@
     room.setAttribute('aria-label', `${b.title} by ${b.author}`);
     const title = go(b.link, b.title);
     title.title = `${b.title} at ${b.link[0]}`;
-    named.replaceChildren(make('p', {}, title, ` (${b.year})`), make('p', { textContent: b.author }));
+    named.replaceChildren(make('p', {}, title, ` (${b.end && b.end !== b.year ? `${b.year} – ${b.end}` : b.year})`), make('p', { textContent: b.author })); // years it ran
     free.replaceChildren(...(b.free ? [go(b.free, `Free ${b.free[2] || 'chapters'} on ${b.free[0]}`)] : []));
     if (!room.open) room.showModal();
     stage.focus();
