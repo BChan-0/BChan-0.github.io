@@ -5,7 +5,7 @@
   const MANGA = b => ({ size: [19, 12.7, 1.8], manga: true, ...b }), TOON = b => ({ size: [19.8, 13.8, 2.1], ...b });
   const SHELVES = [ // last book on a shelf shows its front
     [
-      { id: 'hungry-tide', back: true, title: 'The Hungry Tide', author: 'Amitav Ghosh', year: 2004, size: [20.3, 13.3, 2.7], spine: ['#2b2422', '#d9c64a', 'serif'],
+      { id: 'hungry-tide', side: true, back: true, title: 'The Hungry Tide', author: 'Amitav Ghosh', year: 2004, size: [20.3, 13.3, 2.1], spine: ['#2b2422', '#d9c64a', 'serif'],
         google: '9780618711666', link: ['Mariner Books', 'https://www.harpercollins.com/products/the-hungry-tide-amitav-ghosh'],
         notes: [] },
       { id: 'americanah', side: true, back: true, title: 'Americanah', author: 'Chimamanda Ngozi Adichie', year: 2013, size: [20.3, 13.2, 2.5], spine: ['#f1efe9', '#1d2b26', 'serif'],
@@ -23,7 +23,7 @@
       { id: 'myth', back: true, side: true, title: 'The Myth of American Idealism', author: 'Noam Chomsky & Nathan J. Robinson', year: 2024, size: [19.6, 13, 1.6], spine: ['#d8262c', '#ffffff', 'heavy'],
         link: ['Penguin Press', 'https://www.penguinrandomhouse.com/books/738224/the-myth-of-american-idealism-by-noam-chomsky-and-nathan-j-robinson/'],
         notes: [] },
-      { id: 'tdh', back: true, title: 'Three Days of Happiness', author: 'Sugaru Miaki', year: 2013, size: [20.9, 14.6, 2.3], spine: ['#3f8fc4', '#ffffff', 'serif'], art: [0.3, 0.05, 0.4], link: ['Yen Press', 'https://yenpress.com/titles/9781975314217-three-days-of-happiness'],
+      { id: 'tdh', side: true, back: true, title: 'Three Days of Happiness', author: 'Sugaru Miaki', year: 2013, size: [20.9, 14.6, 1.1], spine: ['#3f8fc4', '#ffffff', 'serif'], art: [0.3, 0.05, 0.4], link: ['Yen Press', 'https://yenpress.com/titles/9781975314217-three-days-of-happiness'],
         notes: [] },
       { id: 'small-place', side: true, back: true, title: 'A Small Place', author: 'Jamaica Kincaid', year: 1988, size: [18.4, 12.2, 1], spine: ['#eeedcb', '#7d1f1d', 'serif'],
         google: '9780374527075', link: ['Farrar, Straus and Giroux', 'https://us.macmillan.com/books/9780374527075/asmallplace'],
@@ -161,7 +161,7 @@
   const BOOKS = SHELVES.flat();
   for (const b of BOOKS) {
     b.cover = Object.assign(new Image(), { alt: '' });
-    b.file = `books/covers/${b.id}.jpg?v=2`; // raise when pictures change
+    b.file = `books/covers/${b.id}.jpg?v=7`; // raise when pictures change
     if (b.side) b.side = new Image(); // real spine
   }
 
@@ -500,7 +500,7 @@
         two.unshift(...down.filter(s => second.includes(s)));
         three.unshift(...down.filter(s => third.includes(s)));
         const bungo = three.find(s => s.b.id === 'bungo');
-        if (bungo && fits(bungo)) extra.push(take('bungo')); // its cover shows beside the stack
+        if (bungo && fits(bungo)) extra.push(take('bungo')); // cover shows beside the stack
         for (;;) {
           const n = need(two) > need(three) ? 1 : 2, l = lists[n];
           if (need(l) <= limit && extra.length >= 3 || l.length < 2 || !fits(l[0])) break;
@@ -643,7 +643,7 @@
         s.book.worldToLocal(eye.copy(camera.position));
         s.book.worldToLocal(aim.set(x, y, 0.5).unproject(camera)).sub(eye).normalize();
         let a = 0, b = Infinity;
-        for (const [axis, low, high] of [['x', 0, s.t], ['y', 0, s.h], ['z', -s.d - (s === hot ? s.out * OUT : 0), 0]]) { // where it came from counts too
+        for (const [axis, low, high] of [['x', 0, s.t], ['y', 0, s.h], ['z', -s.d - (s === hot ? s.out * OUT : 0), 0]]) {
           const one = (low - eye[axis]) / aim[axis], two = (high - eye[axis]) / aim[axis];
           a = Math.max(a, Math.min(one, two));
           b = Math.min(b, Math.max(one, two));
@@ -652,7 +652,7 @@
       }
       return found;
     };
-    const live = s => s && (over || (performance.now() - began) / 1000 > rows.findIndex(r => r.includes(s)) * ROW + SLIDE + 0.85) ? s : null; // once its own shelf has landed
+    const live = s => s && (over || (performance.now() - began) / 1000 > rows.findIndex(r => r.includes(s)) * ROW + SLIDE + 0.85) ? s : null;
     view.addEventListener('pointermove', e => { if (!press && e.pointerType === 'mouse') { heat(live(under(e))); hint(e); } });
     view.addEventListener('pointerleave', () => heat(null));
     view.addEventListener('click', e => { const s = !dragged && live(under(e)); if (s) { heat(null); read(s.b, s.key); } });
@@ -668,23 +668,23 @@
       const k = (FRONT - eye.z) / aim.z;
       return [eye.x + aim.x * k, eye.y + aim.y * k];
     };
-    const slot = ([x, y]) => { // the gap or the stack under the pointer
+    const slot = ([x, y]) => {
       const n = rows.findIndex((r, i) => y >= floors[i] - 1.5 && y < floors[i] + 22.5);
       if (n < 0) return null;
       const up = rows[n].filter(s => s !== held && !pile.includes(s)), rest = pile.filter(s => s !== held);
-      if (n === holds && x > leant - 0.8) return { n, stack: true, ok: rest.length < MOST, x: leant + 10, over: leant + 10, top: floors[n] + rest.reduce((a, s) => a + s.t + 0.02, 0) + 1.2 };
+      const piled = rest.reduce((a, s) => a + s.t + 0.02, 0), cap = !rest.length || y > floors[n] + piled - rest.at(-1).t / 2; // onto the top
+      if (n === holds && x > leant - 0.8) return { n, stack: true, cap, ok: rest.length < MOST, x: leant + 10, over: leant + 10, top: floors[n] + piled + 1.2 };
       let i = up.findIndex(s => x < s.x + s.t / 2);
       if (i < 0) i = up.length;
-      const home = rows[n].includes(held) && !pile.includes(held), last = rows[n].filter(s => !pile.includes(s)).at(-1) === held;
+      const home = rows[n].includes(held) && !pile.includes(held);
       const room = home || need(up) + held.t + 0.05 + (n === holds ? PILE : 0) <= limit - edge; // full at the edge of the screen
-      const ok = room && (i < up.length || !up.length || last); // the front book in the same place
       const side = up[i - 1], by = up[i] || side, gap = up[i] ? up[i].x - 0.03 : side ? side.x + side.t / Math.cos(side.lean) + 0.03 : n === holds ? leant - 3 : 0;
       const tall = by ? by.h * Math.cos(by.lean) : 19, tilt = by ? -by.h * Math.sin(by.lean) : 0; // along a leaning book
-      return { n, i, ok, x: gap, over: gap + tilt * (tall + 0.5) / tall, top: floors[n] + tall + 0.5 };
+      return { n, i, ok: room, x: gap, over: gap + tilt * (tall + 0.5) / tall, top: floors[n] + tall + 0.5 };
     };
     const after = d => { // the shelves with the book set down there
       const P = pile.filter(s => s !== held), R = rows.map(r => r.filter(s => s !== held && !pile.includes(s)));
-      if (d.stack) P.splice(pile.at(-1) === held ? P.length : Math.max(0, P.length - 1), 0, held); // under the top book
+      if (d.stack) P.splice(d.cap || pile.at(-1) === held ? P.length : Math.max(0, P.length - 1), 0, held); // under the top book
       else R[d.n].splice(d.i, 0, held);
       R[holds].push(...P);
       return [R, P];
@@ -723,7 +723,7 @@
       grab = meet(e);
       drop = slot(grab);
       const was = snug;
-      snug = !!(drop && drop.stack && drop.ok);
+      snug = drop && drop.stack && drop.ok ? drop.cap ? 2 : 1 : 0;
       if (snug !== was) { const [R, P] = snug ? after(drop) : [rows, pile]; place(R, P); brace(R); } // shown in the stack until let go
       point();
       wake();
