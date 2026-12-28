@@ -78,6 +78,8 @@
         notes: [] },
       { id: 'zom', back: true, side: true, size: [19, 12.7, 1.2], title: 'Zom 100: Bucket List of the Dead', author: 'Haro Aso & Kotaro Takata', year: 2018, end: 'ongoing', spine: ['#ff3fa4', '#ffffff', 'heavy'], art: [0.3, 0.3, 0.4], link: [VIZ, 'https://www.viz.com/zom-100'],
         notes: [] },
+      { id: 'beethoven', back: true, side: true, size: [19, 12.7, 1.3], title: 'Star of Beethoven', author: 'Morihiro Hayashi', year: 2025, spine: ['#17171b', '#d62b2b', 'serif'], art: [0.3, 0.3, 0.4], link: [VIZ, 'https://www.viz.com/shonenjump/chapters/star-of-beethoven'],
+        notes: [] },
       { id: 'kagurabachi', side: true, size: [19, 12.7, 1.5], back: true, title: 'Kagurabachi', author: 'Takeru Hokazono', year: 2023, end: 'ongoing', spine: ['#0f0d0d', '#f2efe8', 'heavy'], art: [0.42, 0.3, 0.3], free: PLUS(100274), link: [VIZ, 'https://www.viz.com/kagurabachi'],
         notes: [] },
     ].map(MANGA),
