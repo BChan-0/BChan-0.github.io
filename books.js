@@ -240,7 +240,7 @@
   /* ---- Shelf ---- */
   const shelf = make('div', { className: 'shelf' }), view = make('canvas'), keys = make('div', { className: 'keys' });
   shelf.append(view, keys);
-  let play = () => {}, ready = null;
+  let play = () => {}, look = () => {}, ready = null;
   const setup = async () => {
     const [T] = await Promise.all([import('./vendor/three.min.js?v=3'), ...BOOKS.map(b => fetched(b.cover, b.file)), ...BOOKS.filter(b => b.side).map(b => fetched(b.side, b.file.replace('.jpg', '-spine.jpg'))),
       ...BOOKS.filter(b => b.down && b.back).map(b => fetched(b.behind = new Image(), b.file.replace('.jpg', '-back.jpg')))]);
@@ -408,11 +408,12 @@
     const EDGE = 2.6, LEAN = 11 * rad, PILE = 24.5, MOST = 9, LONG = 19.8, BROAD = 13.7; // MOST: books in the stack, of this size
     const TURNS = [3, -7, 5, -5, 8, -9, 6, -4, 7], SHIFTS = [0, 1.9, 0.4, 1.5, -0.4, 1.2, 0.3, 1.6, 0.1]; // up the stack
     const need = list => list.reduce((a, s) => a + s.t + 0.05, 0);
-    let limit = 0, edge = 0, holds = 2, pile = [...groups[3]], moved = false, fixed = null, leant = 0; // fixed: the stack stays put once books are moved by hand
+    let limit = 0, edge = 0, holds = 2, pile = [...groups[3]], moved = false, fixed = null, leant = 0, kept = 0, only = false; // kept: width the Pokémon display takes, only: top shelf alone
+    const SHOW = [15.4, 10.8]; // the display, cm across and high // fixed: the stack stays put once books are moved by hand
     const place = (R = rows, P = pile) => {
       ends.length = 0;
       R.forEach((books, n) => {
-        const up = books.filter(s => !P.includes(s)), onto = n === holds && up.length > 0, spare = limit - need(up) - (onto ? PILE : 0);
+        const up = books.filter(s => !P.includes(s)), onto = n === holds && up.length > 0, spare = limit - need(up) - (onto ? PILE : 0) - (n ? 0 : kept);
         const leaning = onto ? Math.min(2, up.length) : spare > 5 && up.length > 3 ? 2 : spare > 3.8 && up.length > 2 ? 1 : 0;
         let x = Math.min(0, spare), before = null, high = 0;
         up.forEach((s, i) => {
@@ -462,7 +463,9 @@
       // shelving order
       const [novels, second, third] = groups, F = 4000, cx = room / scale / 2;
       const stack = pile.reduce((a, s) => a + s.t + 0.02, 0);
-      const clear = (r, n) => Math.round(Math.max(19.5, ...r.filter(s => !pile.includes(s)).map(s => s.h + 1.3), n === holds ? stack + 2.5 : 0) * 10) / 10; // room over the tallest book
+      const clear = (r, n) => Math.round(Math.max(19.5, ...r.filter(s => !pile.includes(s)).map(s => s.h + 1.3), n === holds ? stack + 2.5 : 0, n ? 0 : kept / SHOW[0] * SHOW[1] + 1) * 10) / 10; // room over the tallest book
+      const across = wide(), fit = () => { kept = across ? clamp(limit - need(rows[0].filter(s => !pile.includes(s))) - 4, SHOW[0] * 0.6, SHOW[0]) : 0; };
+      if (!across) kept = 0;
       let middle = 0, from = 0, far = 10, heads = moved ? rows.map(clear) : [21.6, 20.3, 21.1];
       const TOP = ['orv', 'naruto', 'haikyuu', 'true-beauty', 'horimiya', 'kimi', 'dragon-ball', 'spy-family', 'tenmaku']; // only these go up
       const frame = () => {
@@ -491,7 +494,7 @@
           for (const id of TOP) {
             const n = lists.findIndex((l, i) => i && l.some(s => s.b.id === id)), s = n > 0 && lists[n].find(s => s.b.id === id);
             if (!s || need(lists[n]) + (n === 2 ? beside : 0) <= limit) continue;
-            if (need(lists[0]) + s.t + 4 > limit) break;
+            if (need(lists[0]) + s.t + 4 > limit - (across ? SHOW[0] * 0.8 : 0)) break;
             lists[0].splice(-1, 0, take(id));
           }
         };
@@ -518,18 +521,19 @@
         const more = spill.filter(l => l.length);
         return { rows: [lists[0], two, three, ...more, [...extra, ...pile]], at: 3 + more.length, tall: [21.5, 20.5, 21.1, ...more.map(() => 21.1), extra.length ? 22 : 16.5] };
       };
-      if (moved) { frame(); fixed = Math.min(fixed, limit - 22.5); } // left as arranged
+      if (moved) { frame(); fit(); fixed = Math.min(fixed, limit - 22.5); } // left as arranged
       else for (let pass = 0; pass < 4; pass++) {
         frame();
         const made = plan();
         rows = made.rows;
         holds = made.at;
+        fit();
         const tall = rows.map(clear);
         if (tall.join() === heads.join()) break;
         heads = tall;
       }
       place();
-      const low = floors.at(-1);
+      const low = only ? floors[0] : floors.at(-1);
       const ys = [seen(0, floors[0] + heads[0], FRONT, F, F)[1], seen(far, floors[0] + heads[0], -DEEP, F, F)[1], seen(-40, low - THICK, 0, F, F)[1], seen(far, low - THICK, 0, F, F)[1]];
       const top = Math.min(...ys) - 8;
       W = Math.max(room + gutter, root.closest('.panel').clientWidth); // the whole width, for carrying books
@@ -540,8 +544,10 @@
       brace();
       for (const [n, p] of planks.entries()) {
         for (const old of [...p.children]) { old.geometry.dispose(); old.dispose?.(); p.remove(old); }
-        if (n < rows.length) p.add(...plank(-130, far, floors[n], 0));
+        if (n < (only ? 1 : rows.length)) p.add(...plank(-130, far, floors[n], 0));
       }
+      display.position.set(limit - kept, floors[0], FRONT);
+      display.scale.setScalar(kept / SHOW[0] || 1);
       Object.assign(shelf.style, { marginLeft: `${-gutter}px`, width: `${W}px`, height: `${H}px` });
       renderer.setSize(W, H, false);
       sun.target.position.set(cx, middle, -8);
@@ -552,6 +558,38 @@
       Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 220 });
       sun.shadow.camera.updateProjectionMatrix();
     };
+
+    /* ---- Pokémon display ---- */
+    const display = new T.Group(), pieces = [], pick = { b: { title: 'View Collection' } }, back = { b: { title: 'View Library' } }; // pieces: what can be pointed at
+    display.visible = false;
+    scene.add(display);
+    const film = new T.MeshLambertMaterial({ color: '#f4faff', emissive: '#56646c', transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide });
+    const faced = (file, tint) => { // a picture on one side
+      const m = new T.MeshLambertMaterial({ color: tint }), img = Object.assign(new Image(), { crossOrigin: 'anonymous' });
+      img.onload = () => { m.map = texture(img); m.color.set('#ffffff'); m.needsUpdate = true; wake(); };
+      if (file) img.src = file;
+      return m;
+    };
+    const QUAD = [[0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 2, 0, 2, 3]];
+    const sleeved = file => { // a card in a penny sleeve, on a stand
+      const g = new T.Group(), leaf = new T.Group(), w = 6.7, h = 9.3, x = 0.2, y = 0.12;
+      const stand = [box(1.2, w - 1.2, 0, 0.25, -3, -0.2, hold, 1), box(1.2, w - 1.2, 0.25, 0.8, -0.7, -0.5, hold, 1), box(1.7, w - 1.7, 0.25, 3.8, -2.35, -2.15, hold, 1)];
+      const sleeve = [0.03, -0.07].map(z => solid([0, 0, z, w, 0, z, w, h, z, 0, h, z], ...QUAD, film));
+      for (const part of [...sleeve, ...stand]) part.castShadow = false;
+      leaf.add(solid([x, y, 0, x + 6.3, y, 0, x + 6.3, y + 8.8, 0, x, y + 8.8, 0], ...QUAD, faced(file, '#d8d2c2')), solid([x + 6.3, y, -0.04, x, y, -0.04, x, y + 8.8, -0.04, x + 6.3, y + 8.8, -0.04], ...QUAD, new T.MeshLambertMaterial({ color: '#2b4f9e' })), ...sleeve);
+      leaf.position.set(0, 0.27, -0.78);
+      leaf.rotation.x = -12 * rad;
+      g.add(leaf, ...stand);
+      g.userData.leaf = leaf;
+      return g;
+    };
+    const lay = (node, w, h, d, x, y, z, turn) => { node.position.set(x, y, z); node.rotation.y = turn * rad; pieces.push({ node, w, h, d }); display.add(node); };
+    (async () => {
+      let best = [];
+      try { best = (await (await fetch(`cards/cards.json?d=${new Date().toLocaleDateString('en-CA')}`)).json()).cards.filter(c => c.image && c.condition !== 'Sealed').sort((a, b) => b.price - a.price); } catch { /* cases stay empty */ }
+      [[0.6, -5.2, 30], [8.3, -2.6, -7]].forEach(([x, z, turn], i) => lay(sleeved(best[i] && `${best[i].image}/high.webp`), 6.7, 9.8, 3, x, 0, z, turn)); // the two dearest
+      wake();
+    })();
 
     /* ---- Motion ---- */
     const OUT = 3.2; // how far a book slides forward
@@ -566,9 +604,12 @@
         p.visible = k > 0;
         if (k < 1) moving = true;
       });
+      const shown = now - SLIDE + 0.08;
+      display.visible = kept > 0 && shown > 0;
+      display.position.y = floors[0] + (shown < DROP ? HIGH * (1 - (Math.max(shown, 0) / DROP) ** 2) : 0);
       stays.forEach((p, n) => { // just ahead of the books
         const k = (now - n * ROW - SLIDE + 0.14) / 0.12;
-        p.visible = k > 0;
+        p.visible = k > 0 && (!only || !n);
         p.scale.set(1, 0.3 + 0.7 * clamp(k, 0, 1), 1);
         p.position.y = (floors[n] || 0) * (1 - p.scale.y);
       });
@@ -576,7 +617,7 @@
         const free = s === held && !snug, gx = s.x, gy = s.floor + s.y; // free: carried by the pointer
         let k = now - n * ROW - SLIDE + 0.08, up = 0, tip = free ? 0 : s.lean || 0, spin = 0;
         const grown = clamp(k / 0.1, 0, 1);
-        s.outer.visible = k > 0;
+        s.outer.visible = k > 0 && (!only || !n);
         s.outer.scale.set(1, 0.4 + 0.6 * grown, 1);
         if (k < 1) moving = true;
         if (k < DROP) { up = HIGH * (1 - (Math.max(k, 0) / DROP) ** 2); spin = (1 - Math.max(k, 0) / DROP) * (i % 2 ? 0.05 : -0.05); }
@@ -621,10 +662,25 @@
         return [(corner.x + 1) / 2 * W, (1 - corner.y) / 2 * H];
       });
     };
-    const pin = () => all.forEach(s => {
-      const quad = outline(s), xs = quad.map(p => p[0]), ys = quad.map(p => p[1]), x = Math.min(...xs), y = Math.min(...ys);
-      Object.assign(s.key.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(...xs) - x}px`, height: `${Math.max(...ys) - y}px` });
-    });
+    let zone = [0, 0, 0, 0];
+    const pin = () => {
+      all.forEach(s => {
+        const quad = outline(s), xs = quad.map(p => p[0]), ys = quad.map(p => p[1]), x = Math.min(...xs), y = Math.min(...ys);
+        Object.assign(s.key.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(...xs) - x}px`, height: `${Math.max(...ys) - y}px` });
+        s.key.hidden = !s.outer.visible;
+      });
+      zone = [Infinity, Infinity, -Infinity, -Infinity]; // around the whole display
+      for (const { node, w, h, d } of pieces) {
+        node.updateWorldMatrix(true, false);
+        for (let i = 0; i < 8; i++) {
+          node.localToWorld(corner.set(i & 1 ? w : 0, i & 2 ? h : 0, i & 4 ? -d : 0)).project(camera);
+          const x = (corner.x + 1) / 2 * W, y = (1 - corner.y) / 2 * H;
+          zone = [Math.min(zone[0], x - 8), Math.min(zone[1], y - 8), Math.max(zone[2], x + 8), Math.max(zone[3], y + 8)];
+        }
+      }
+      Object.assign(door.style, { left: `${zone[0]}px`, top: `${zone[1]}px`, width: `${zone[2] - zone[0]}px`, height: `${zone[3] - zone[1]}px` });
+      door.hidden = !kept || !pieces.length;
+    };
     const draw = time => {
       const now = over ? 99 : (time - began) / 1000, moving = pose(now);
       if (!over && now > ROW * (rows.length - 1) + SLIDE + 1.1) over = true;
@@ -640,29 +696,56 @@
       tip.style.left = `${Math.max(4, Math.min(x, r.width - tip.offsetWidth - 4))}px`;
       tip.style.top = `${y + tip.offsetHeight > r.height - 4 ? y - tip.offsetHeight - 26 : y}px`;
     };
-    const heat = s => { if (s !== hot) { hot = s; view.style.cursor = s ? 'pointer' : ''; tip.replaceChildren(...(s ? [make('b', { textContent: s.b.title }), make('span', { textContent: s.b.author })] : [])); tip.classList.toggle('on', !!s); wake(); } };
+    const ring = make('div', { className: 'ring' });
+    shelf.append(ring);
+    const hull = points => { // around the outside
+      const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = list => {
+        const out = [];
+        for (const q of list) { while (out.length > 1 && turn(out.at(-2), out.at(-1), q) <= 0) out.pop(); out.push(q); }
+        return out.slice(0, -1);
+      };
+      return [...half(p), ...half(p.reverse())];
+    };
+    const cast = (node, list) => { // onto the page
+      node.updateWorldMatrix(true, false);
+      return list.map(([x, y, z]) => { node.localToWorld(corner.set(x, y, z)).project(camera); return [(corner.x + 1) / 2 * W, (1 - corner.y) / 2 * H]; });
+    };
+    const block = (w, h, d) => Array.from({ length: 8 }, (_, i) => [i & 1 ? w : 0, i & 2 ? h : 0, i & 4 ? -d : 0]);
+    const trace = s => { // a line around what leads to the other page
+      const shapes = s === pick ? pieces.map(p => cast(p.node.userData.leaf, [[0, 0, 0], [6.7, 0, 0], [6.7, 9.3, 0], [0, 9.3, 0]]))
+        : s === back ? all.filter(b => b.outer.visible).map(b => hull(cast(b.book, block(b.t, b.h, b.d)))) : [];
+      const drawn = shapes.map(q => `<polygon points="${q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}"/>`).join('');
+      ring.innerHTML = drawn && `<svg width="${W}" height="${H}"><mask id="ring-out" maskUnits="userSpaceOnUse"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#000">${drawn}</g></mask><g mask="url(#ring-out)" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">${drawn}</g></svg>`;
+    };
+    const heat = s => { if (s !== hot) { hot = s; view.style.cursor = s ? 'pointer' : ''; tip.replaceChildren(...(s ? [make('b', { textContent: s.b.title }), ...(s.b.author ? [make('span', { textContent: s.b.author })] : [])] : [])); tip.classList.toggle('on', !!s); trace(s); wake(); } };
     const eye = new T.Vector3(), aim = new T.Vector3();
-    const under = e => { // the nearest book along the line of sight
+    const strike = (node, w, h, d, x, y) => { // how far along the line of sight
+      node.updateWorldMatrix(true, false);
+      node.worldToLocal(eye.copy(camera.position));
+      node.worldToLocal(aim.set(x, y, 0.5).unproject(camera)).sub(eye);
+      let a = 0, b = Infinity;
+      for (const [axis, low, high] of [['x', 0, w], ['y', 0, h], ['z', -d, 0]]) {
+        const one = (low - eye[axis]) / aim[axis], two = (high - eye[axis]) / aim[axis];
+        a = Math.max(a, Math.min(one, two));
+        b = Math.min(b, Math.max(one, two));
+      }
+      return a < b ? a : Infinity;
+    };
+    const under = e => { // the nearest book
       const r = view.getBoundingClientRect(), x = (e.clientX - r.x) / r.width * 2 - 1, y = 1 - (e.clientY - r.y) / r.height * 2;
       let found = null, near = Infinity;
       for (const s of all) {
-        s.outer.updateWorldMatrix(true, true);
-        s.book.worldToLocal(eye.copy(camera.position));
-        s.book.worldToLocal(aim.set(x, y, 0.5).unproject(camera)).sub(eye).normalize();
-        let a = 0, b = Infinity;
-        for (const [axis, low, high] of [['x', 0, s.t], ['y', 0, s.h], ['z', -s.d - (s === hot ? s.out * OUT : 0), 0]]) {
-          const one = (low - eye[axis]) / aim[axis], two = (high - eye[axis]) / aim[axis];
-          a = Math.max(a, Math.min(one, two));
-          b = Math.min(b, Math.max(one, two));
-        }
-        if (a < b && a < near) { near = a; found = s; }
+        const a = s.outer.visible ? strike(s.book, s.t, s.h, s.d + (s === hot ? s.out * OUT : 0), x, y) : Infinity;
+        if (a < near) { near = a; found = s; }
       }
-      return found;
+      if (display.visible) for (const p of pieces) if (strike(p.node, p.w, p.h, p.d, x, y) < near) { near = strike(p.node, p.w, p.h, p.d, x, y); found = pick; }
+      return only && found && found !== pick ? back : found;
     };
     const live = s => s && (over || (performance.now() - began) / 1000 > rows.findIndex(r => r.includes(s)) * ROW + SLIDE + 0.85) ? s : null;
     view.addEventListener('pointermove', e => { if (!press && e.pointerType === 'mouse') { heat(live(under(e))); hint(e); } });
     view.addEventListener('pointerleave', () => heat(null));
-    view.addEventListener('click', e => { const s = !dragged && live(under(e)); if (s) { heat(null); read(s.b, s.key); } });
+    const open = s => { heat(null); if (s === pick) swap(false); else if (only) swap(true); else read(s.b, s.key); };
+    view.addEventListener('click', e => { const s = !dragged && live(under(e)); if (s) open(s); });
 
     /* ---- Moving books ---- */
     let press = null, drop = null, dragged = false;
@@ -684,7 +767,7 @@
       let i = up.findIndex(s => x < s.x + s.t / 2);
       if (i < 0) i = up.length;
       const home = rows[n].includes(held) && !pile.includes(held);
-      const room = home || need(up) + held.t + 0.05 + (n === holds ? PILE : 0) <= limit - edge; // full at the edge of the screen
+      const room = home || need(up) + held.t + 0.05 + (n === holds ? PILE : 0) <= limit - edge - (n ? 0 : kept); // full at the edge of the screen
       const side = up[i - 1], by = up[i] || side, gap = up[i] ? up[i].x - 0.03 : side ? side.x + side.t / Math.cos(side.lean) + 0.03 : n === holds ? leant - 3 : 0;
       const tall = by ? by.h * Math.cos(by.lean) : 19, tilt = by ? -by.h * Math.sin(by.lean) : 0; // along a leaning book
       return { n, i, ok: room, x: gap, over: gap + tilt * (tall + 0.5) / tall, top: floors[n] + tall + 0.5 };
@@ -715,7 +798,7 @@
     view.addEventListener('pointerdown', e => {
       if (!over || e.button || e.pointerType === 'touch') return;
       const s = under(e);
-      if (s) press = { s, x: e.clientX, y: e.clientY };
+      if (s && s !== pick && !only) press = { s, x: e.clientX, y: e.clientY };
     });
     addEventListener('pointermove', e => {
       if (!press) return;
@@ -758,16 +841,23 @@
     keys.replaceChildren(...all.map(s => {
       s.key = make('button', { type: 'button' });
       s.key.setAttribute('aria-label', `${s.b.title} by ${s.b.author}`);
-      s.key.addEventListener('focus', () => { if (s.key.matches(':focus-visible')) heat(s); });
+      s.key.addEventListener('focus', () => { if (s.key.matches(':focus-visible')) heat(only ? back : s); });
       s.key.addEventListener('blur', () => heat(null));
-      s.key.addEventListener('click', () => read(s.b, s.key));
+      s.key.addEventListener('click', () => open(s));
       return s.key;
     }));
+    const door = make('button', { type: 'button', className: 'door' });
+    door.setAttribute('aria-label', 'Pokémon cards');
+    door.addEventListener('focus', () => { if (door.matches(':focus-visible')) heat(pick); });
+    door.addEventListener('blur', () => heat(null));
+    door.addEventListener('click', () => open(pick));
+    keys.append(door);
     let size = 0;
     new ResizeObserver(() => { if (root.clientWidth && root.clientWidth !== size) { size = root.clientWidth; settle(); wake(); } }).observe(root);
     size = root.clientWidth;
     settle();
     play = () => { began = performance.now(); over = calm.matches; wake(); };
+    look = alone => { only = alone; settle(); wake(); };
   };
   const plain = () => { // no 3D here
     shelf.classList.add('plain');
@@ -1107,23 +1197,29 @@
 
   /* ---- Tabs ---- */
   const cards = document.getElementById('tab-pokemon'), panel = root.closest('.panel');
-  const tabs = ['Reading', 'Pokémon'].map(textContent => make('button', { type: 'button', textContent }));
-  let shown = null;
+  const tabs = ['Reading', 'Pokémon'].map(textContent => make('button', { type: 'button', textContent })), bar = make('div', { className: 'picks tabs' }, ...tabs);
+  const big = matchMedia('(min-width: 1180px)');
+  let shown = null, flat = false, placed = null;
+  const wide = () => !LITE && !flat && big.matches;
   const choose = books => {
+    const across = wide(), was = shown;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', !i === books));
+    bar.style.display = across ? 'none' : '';
     cards.hidden = books;
-    root.hidden = !books;
-    if (shown === books) return;
+    root.hidden = !books && !across;
+    if (across !== placed) { placed = across; cards[across ? 'before' : 'after'](root); } // the cards go under the top shelf
+    if (!panel.classList.contains('on')) return;
     shown = books;
-    if (books) (ready ||= setup().catch(error => { console.error(error); plain(); })).then(() => { if (shown) play(); });
+    if (!books && !across) return;
+    const fresh = was === null || !across && !was;
+    (ready ||= setup().catch(error => { console.error(error); flat = true; plain(); choose(shown); })).then(() => { if (flat) return; look(!shown && wide()); if (fresh && (shown || wide())) play(); });
   };
-  tabs.forEach((b, i) => b.addEventListener('click', () => {
-    history.replaceState(null, '', i ? '#pokemon' : '#fun');
-    choose(!i);
-  }));
+  const swap = books => { history.replaceState(null, '', books ? '#fun' : '#pokemon'); choose(books); };
+  tabs.forEach((b, i) => b.addEventListener('click', () => swap(!i)));
   const follow = () => { if (panel.classList.contains('on')) choose(location.hash !== '#pokemon'); else shown = null; };
   addEventListener('hashchange', follow);
-  cards.before(make('div', { className: 'picks tabs' }, ...tabs));
+  big.addEventListener('change', follow);
+  cards.before(bar);
   root.replaceChildren(shelf);
   root.hidden = true;
   choose(panel.classList.contains('on') && location.hash !== '#pokemon');
