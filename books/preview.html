@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Google Books pages, shown inside an open book by books.js -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Google Books preview</title>
+  <style>
+    html, body { height: 100%; margin: 0; background: transparent; }
+    body { display: flex; }
+    body > div { flex: 0 0 50%; height: 100%; overflow: hidden; }
+    body > div:only-of-type { flex-basis: 100%; }
+    .blank { opacity: 0; pointer-events: none; }
+    body > p { margin: auto; padding: 2rem; font: 1rem/1.5 Georgia, serif; text-align: center; }
+  </style>
+</head>
+<body>
+  <script src="https://www.google.com/books/jsapi.js"></script>
+  <script>
+    const ask = new URLSearchParams(location.search), single = ask.has('single');
+    const fail = () => { document.body.innerHTML = '<p>The preview couldn’t load.</p>'; };
+    let pages = [], divs = [], spreads = [], at = -1, cover = ''; // reading order
+    const show = n => {
+      at = n;
+      const line = () => pages.forEach((p, i) => { if (at === n && spreads[n][i]) p.goToPageId(spreads[n][i]); });
+      divs.forEach((div, i) => { div.classList.toggle('blank', !spreads[n][i]); });
+      line();
+      setTimeout(line, 350); // pages load late
+      setTimeout(() => { if (at === n && !n) for (const p of pages) p.goToPageId(cover); line(); }, 900);
+    };
+    const find = () => { // next spread
+      let last = spreads.length ? spreads.at(-1).at(-1) : cover;
+      const ids = [], first = !spreads.length && !single;
+      if (first) ids.push(''); // inside cover
+      for (const p of first ? pages.slice(1) : pages) {
+        p.goToPageId(last);
+        p.nextPage();
+        const id = p.getPageId();
+        p.nextPage();
+        if (!id || id === last || p.getPageId() === id) break; // the very last is a back cover or a notice
+        p.goToPageId(id);
+        ids.push(last = id);
+      }
+      const found = ids.some(Boolean);
+      if (found) spreads.push(ids);
+      return found;
+    };
+    window.lone = () => at >= 0 && spreads[at].length < pages.length;
+    window.flip = way => {
+      if (at + way < 0) return false;
+      if (at + way >= spreads.length && !find()) { show(at); return false; }
+      show(at + way);
+      return true;
+    };
+    const start = () => {
+      divs = (single ? [0] : [0, 1]).map(() => document.body.appendChild(document.createElement('div')));
+      if (ask.has('rtl')) divs.reverse();
+      let left = divs.length;
+      const made = divs.map(div => {
+        const viewer = new google.books.DefaultViewer(div);
+        viewer.load('ISBN:' + ask.get('isbn'), fail, () => {
+          if (--left) return;
+          setTimeout(() => {
+            pages = made;
+            cover = pages[0].getPageId();
+            flip(1); // skip cover
+            window.ready = true;
+          }, 50);
+        });
+        return viewer;
+      });
+    };
+    if (window.google?.books) { google.books.load(); google.books.setOnLoadCallback(start); } else fail();
+
+    const tell = what => parent.postMessage(what, location.origin);
+    let down = null; // click paper to turn
+    addEventListener('pointerdown', e => { down = e.target === document.body || /openhand/.test(getComputedStyle(e.target).cursor) ? e : null; }, true);
+    addEventListener('pointerup', e => {
+      if (down && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 6) tell(e.clientX < innerWidth / 2 ? 'left' : 'right');
+      down = null;
+    }, true);
+    addEventListener('keydown', e => {
+      const what = { ArrowLeft: 'left', ArrowRight: 'right', Escape: 'Escape' }[e.key];
+      if (what && e.target.tagName !== 'INPUT') { e.preventDefault(); e.stopPropagation(); tell(what); }
+    }, true);
+  </script>
+</body>
+</html>
