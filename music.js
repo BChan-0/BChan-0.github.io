@@ -167,8 +167,8 @@
   }));
   const views = {
     Minutes: ['each year', graph, detail],
-    Songs: ['played most of all time', ranking(SONGS)],
-    Artists: ['played most of all time', ranking(ARTISTS.map(([name, ...rest]) => [name, '', '', ...rest]))],
+    Songs: ['most played', ranking(SONGS)],
+    Artists: ['most played', ranking(ARTISTS.map(([name, ...rest]) => [name, '', '', ...rest]))],
   };
   const names = Object.keys(views); // week joins when loaded
   const pick = make('button', { type: 'button', title: 'Next graph' });
