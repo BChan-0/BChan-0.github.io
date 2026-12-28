@@ -167,16 +167,29 @@
   }
 
   let busy = 0;
-  const turn = () => new Promise(go => { const next = () => busy < 4 ? (busy++, go()) : setTimeout(next, 30); next(); }); // a few at a time
+  const queue = [], AT_ONCE = LITE ? 4 : 10;
+  const turn = () => new Promise(go => { if (busy < AT_ONCE) { busy++; go(); } else queue.push(go); }); // a few at a time, in order
   const fetched = async (img, src) => { // retries
     await turn();
-    try { return await pulled(img, src); } finally { busy--; }
+    try { return await pulled(img, src); } finally { const next = queue.shift(); if (next) next(); else busy--; }
   };
   const pulled = async (img, src) => {
     for (let n = 0; n < 4; n++) {
       img.src = n ? `${src}?again=${n}` : src;
       try { return await img.decode(); } catch { await new Promise(done => setTimeout(done, 300 * (n + 1))); }
     }
+  };
+
+  // pictures come in behind the shelf: spines first, then the covers that show
+  let reached = 0;
+  const part = (b, tail) => b.file.replace('.jpg', `${tail}.jpg`), shows = b => SHELVES.some(g => g.at(-1) === b);
+  const load = upTo => {
+    if (reached < 1 && upTo > 0) for (const b of BOOKS) if (b.side) fetched(b.side, part(b, '-spine')).then(() => b.fresh?.());
+    if (reached < 2 && upTo > 1) {
+      for (const b of [...BOOKS].sort((a, b) => shows(b) - shows(a))) fetched(b.cover, b.file).then(() => b.fresh?.());
+      for (const b of BOOKS) if (b.down && b.back) fetched(b.behind = new Image(), part(b, '-back')).then(() => b.fresh?.());
+    }
+    reached = Math.max(reached, upTo);
   };
 
   /* ---- Jackets ---- */
@@ -242,8 +255,8 @@
   shelf.append(view, keys);
   let play = () => {}, look = () => {}, ready = null;
   const setup = async () => {
-    const [T] = await Promise.all([import('./vendor/three.min.js?v=3'), ...BOOKS.map(b => fetched(b.cover, b.file)), ...BOOKS.filter(b => b.side).map(b => fetched(b.side, b.file.replace('.jpg', '-spine.jpg'))),
-      ...BOOKS.filter(b => b.down && b.back).map(b => fetched(b.behind = new Image(), b.file.replace('.jpg', '-back.jpg')))]);
+    const T = await import('./vendor/three.min.js?v=3');
+    load(2); // pictures after what draws the shelf
     const renderer = new T.WebGLRenderer({ canvas: view, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
@@ -377,7 +390,9 @@
       for (let i = 0; i <= 5; i++) arc.push([r - r * Math.cos(i / 5 * Math.PI / 2), -r + r * Math.sin(i / 5 * Math.PI / 2)]);
       const line = [[0, -d], [0, -d / 2], ...arc, ...arc.map(([x, z]) => [t - x, z]).reverse(), [t, -d / 2], [t, -d]];
       const book = new T.Group();
-      book.add(wall(line, 0, h, new T.MeshLambertMaterial({ map: texture(jacket(b, LITE ? 16 : DOTS, b.down && 'shelf')), side: T.DoubleSide })), box(0.06, t - 0.06, 0.12, h - 0.12, 0.14 - d, -0.12, paper, t));
+      const worn = () => jacket(b, LITE ? 16 : DOTS, b.down && 'shelf'), map = texture(worn());
+      b.fresh = () => { map.image = worn(); map.needsUpdate = true; wake(); }; // as its pictures arrive
+      book.add(wall(line, 0, h, new T.MeshLambertMaterial({ map, side: T.DoubleSide })), box(0.06, t - 0.06, 0.12, h - 0.12, 0.14 - d, -0.12, paper, t));
       // thin edge of the cover, top and bottom
       const inner = line.map(([x, z]) => [clamp(x, 0.07, t - 0.07), Math.min(z, -0.07)]), rim = new T.MeshLambertMaterial({ color: '#e9e5dc', side: T.DoubleSide });
       for (const y of [0.001, h - 0.001]) {
@@ -464,7 +479,7 @@
       const [novels, second, third] = groups, F = 4000, cx = room / scale / 2;
       const stack = pile.reduce((a, s) => a + s.t + 0.02, 0);
       const clear = (r, n) => Math.round(Math.max(19.5, ...r.filter(s => !pile.includes(s)).map(s => s.h + 1.3), n === holds ? stack + 2.5 : 0, n ? 0 : kept / SHOW[0] * SHOW[1] + 1) * 10) / 10; // room over the tallest book
-      const across = wide(), fit = () => { kept = across ? clamp(limit - need(rows[0].filter(s => !pile.includes(s))) - 4, SHOW[0] * 0.6, SHOW[0]) : 0; };
+      const across = wide(), fit = () => { kept = across ? SHOW[0] : 0; };
       if (!across) kept = 0;
       let middle = 0, from = 0, far = 10, heads = moved ? rows.map(clear) : [21.6, 20.3, 21.1];
       const TOP = ['orv', 'naruto', 'haikyuu', 'true-beauty', 'horimiya', 'kimi', 'dragon-ball', 'spy-family', 'tenmaku']; // only these go up
@@ -494,7 +509,7 @@
           for (const id of TOP) {
             const n = lists.findIndex((l, i) => i && l.some(s => s.b.id === id)), s = n > 0 && lists[n].find(s => s.b.id === id);
             if (!s || need(lists[n]) + (n === 2 ? beside : 0) <= limit) continue;
-            if (need(lists[0]) + s.t + 4 > limit - (across ? SHOW[0] * 0.8 : 0)) break;
+            if (need(lists[0]) + s.t + 4 > limit - (across ? SHOW[0] : 0)) break;
             lists[0].splice(-1, 0, take(id));
           }
         };
@@ -767,7 +782,7 @@
       let i = up.findIndex(s => x < s.x + s.t / 2);
       if (i < 0) i = up.length;
       const home = rows[n].includes(held) && !pile.includes(held);
-      const room = home || need(up) + held.t + 0.05 + (n === holds ? PILE : 0) <= limit - edge - (n ? 0 : kept); // full at the edge of the screen
+      const room = home || need(up) + held.t + 0.05 + (n === holds ? PILE : 0) <= (!n && kept ? limit - kept - 0.5 : limit - edge); // full at the edge of the screen
       const side = up[i - 1], by = up[i] || side, gap = up[i] ? up[i].x - 0.03 : side ? side.x + side.t / Math.cos(side.lean) + 0.03 : n === holds ? leant - 3 : 0;
       const tall = by ? by.h * Math.cos(by.lean) : 19, tilt = by ? -by.h * Math.sin(by.lean) : 0; // along a leaning book
       return { n, i, ok: room, x: gap, over: gap + tilt * (tall + 0.5) / tall, top: floors[n] + tall + 0.5 };
@@ -857,7 +872,7 @@
     size = root.clientWidth;
     settle();
     play = () => { began = performance.now(); over = calm.matches; wake(); };
-    look = alone => { only = alone; settle(); wake(); };
+    look = alone => { only = alone; settle(); if (over) { pose(99); renderer.render(scene, camera); } wake(); }; // drawn at once, nothing flashes
   };
   const plain = () => { // no 3D here
     shelf.classList.add('plain');
@@ -895,7 +910,9 @@
     free.replaceChildren(...(b.free ? [go(b.free, `Free ${b.free[2] || 'chapters'} on ${b.free[0]}`)] : []));
     if (!room.open) room.showModal();
     stage.focus();
-    if (b.back && !b.behind) await fetched(b.behind = new Image(), b.file.replace('.jpg', '-back.jpg'));
+    if (!b.cover.naturalWidth) await pulled(b.cover, b.file);
+    if (b.side && !b.side.naturalWidth) await pulled(b.side, part(b, '-spine'));
+    if (b.back && !b.behind?.naturalWidth) await pulled(b.behind ||= new Image(), part(b, '-back'));
     model ||= await start();
     if (mine === visit && room.open) model.load();
   };
@@ -1202,7 +1219,7 @@
   let shown = null, flat = false, placed = null;
   const wide = () => !LITE && !flat && big.matches;
   const choose = books => {
-    const across = wide(), was = shown;
+    const across = wide(), was = shown, at = panel.scrollTop;
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', !i === books));
     bar.style.display = across ? 'none' : '';
     cards.hidden = books;
@@ -1212,7 +1229,7 @@
     shown = books;
     if (!books && !across) return;
     const fresh = was === null || !across && !was;
-    (ready ||= setup().catch(error => { console.error(error); flat = true; plain(); choose(shown); })).then(() => { if (flat) return; look(!shown && wide()); if (fresh && (shown || wide())) play(); });
+    (ready ||= setup().catch(error => { console.error(error); flat = true; plain(); choose(shown); })).then(() => { if (flat) return; look(!shown && wide()); panel.scrollTop = at; if (fresh && (shown || wide())) play(); }); // the page stays where it was
   };
   const swap = books => { history.replaceState(null, '', books ? '#fun' : '#pokemon'); choose(books); };
   tabs.forEach((b, i) => b.addEventListener('click', () => swap(!i)));
@@ -1223,4 +1240,5 @@
   root.replaceChildren(shelf);
   root.hidden = true;
   choose(panel.classList.contains('on') && location.hash !== '#pokemon');
+  if (!LITE && !navigator.connection?.saveData) (window.requestIdleCallback || (run => setTimeout(run, 1500)))(() => import('./vendor/three.min.js?v=3').then(() => load(1))); // ready before the shelf is opened
 })();
