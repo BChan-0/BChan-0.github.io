@@ -626,7 +626,14 @@
       else { awake = false; pin(); }
     };
     const wake = () => { if (!awake) { awake = true; requestAnimationFrame(draw); } };
-    const heat = s => { if (s !== hot) { hot = s; view.style.cursor = s ? 'pointer' : ''; view.title = s ? `${s.b.title}, ${s.b.author}` : ''; wake(); } };
+    const tip = make('div', { className: 'tip' });
+    shelf.append(tip);
+    const hint = e => {
+      const r = shelf.getBoundingClientRect(), x = e.clientX - r.left + 14, y = e.clientY - r.top + 18;
+      tip.style.left = `${Math.max(4, Math.min(x, r.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${y + tip.offsetHeight > r.height - 4 ? y - tip.offsetHeight - 26 : y}px`;
+    };
+    const heat = s => { if (s !== hot) { hot = s; view.style.cursor = s ? 'pointer' : ''; tip.replaceChildren(...(s ? [make('b', { textContent: s.b.title }), make('span', { textContent: s.b.author })] : [])); tip.classList.toggle('on', !!s); wake(); } };
     const eye = new T.Vector3(), aim = new T.Vector3();
     const under = e => { // the nearest book along the line of sight
       const r = view.getBoundingClientRect(), x = (e.clientX - r.x) / r.width * 2 - 1, y = 1 - (e.clientY - r.y) / r.height * 2;
@@ -646,7 +653,7 @@
       return found;
     };
     const live = s => s && (over || (performance.now() - began) / 1000 > rows.findIndex(r => r.includes(s)) * ROW + SLIDE + 0.85) ? s : null; // once its own shelf has landed
-    view.addEventListener('pointermove', e => { if (!press && e.pointerType === 'mouse') heat(live(under(e))); });
+    view.addEventListener('pointermove', e => { if (!press && e.pointerType === 'mouse') { heat(live(under(e))); hint(e); } });
     view.addEventListener('pointerleave', () => heat(null));
     view.addEventListener('click', e => { const s = !dragged && live(under(e)); if (s) { heat(null); read(s.b, s.key); } });
 
