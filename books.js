@@ -20,7 +20,7 @@
       { id: 'privilege', back: true, side: true, title: 'Privilege', author: 'Shamus Rahman Khan', year: 2011, size: [20.4, 13.3, 1.1], spine: ['#f1efea', '#b5332e', 'serif'],
         link: ['Princeton University Press', 'https://press.princeton.edu/books/paperback/9780691156231/privilege'],
         notes: [] },
-      { id: 'myth', side: true, title: 'The Myth of American Idealism', author: 'Noam Chomsky & Nathan J. Robinson', year: 2024, size: [19.6, 13, 1.7], spine: ['#d8262c', '#ffffff', 'heavy'],
+      { id: 'myth', back: true, side: true, title: 'The Myth of American Idealism', author: 'Noam Chomsky & Nathan J. Robinson', year: 2024, size: [19.6, 13, 1.6], spine: ['#d8262c', '#ffffff', 'heavy'],
         link: ['Penguin Press', 'https://www.penguinrandomhouse.com/books/738224/the-myth-of-american-idealism-by-noam-chomsky-and-nathan-j-robinson/'],
         notes: [] },
       { id: 'tdh', back: true, title: 'Three Days of Happiness', author: 'Sugaru Miaki', year: 2013, size: [20.9, 14.6, 2.3], spine: ['#3f8fc4', '#ffffff', 'serif'], art: [0.3, 0.05, 0.4], link: ['Yen Press', 'https://yenpress.com/titles/9781975314217-three-days-of-happiness'],
@@ -114,7 +114,7 @@
           notes: [] },
         { id: 'shojo-null', side: true, back: true, size: [19, 12.7, 1.1], title: 'Shojo Null', author: 'Kanae Nakanishi & Akimasa Tokunaga', year: 2023, end: 2024, spine: ['#4c6b6b', '#eef5f2', 'serif'], art: [0.36, 0.16, 0.4], free: PLUS(100263), link: [VIZ, 'https://www.viz.com/shojo-null'],
           notes: [] },
-        { id: 'tenmaku', back: true, title: 'Tenmaku Cinema', author: 'Yuto Tsukuda & Shun Saeki', year: 2023, spine: ['#1f2350', '#e8ecff', 'heavy'], art: [0.34, 0.16, 0.4], free: PLUS(100239), link: [VIZ, 'https://www.viz.com/tenmaku-cinema'],
+        { id: 'tenmaku', side: true, back: true, size: [19, 12.7, 1.1], title: 'Tenmaku Cinema', author: 'Yuto Tsukuda & Shun Saeki', year: 2023, spine: ['#1f2350', '#e8ecff', 'heavy'], art: [0.34, 0.16, 0.4], free: PLUS(100239), link: [VIZ, 'https://www.viz.com/tenmaku-cinema'],
           notes: [] },
         { id: 'wild-strawberry', side: true, size: [19, 12.7, 1.5], back: true, title: 'Wild Strawberry', author: 'Ire Yonemoto', year: 2023, end: 2025, spine: ['#f8f7f5', '#5a2a7a', 'serif'], art: [0.42, 0.18, 0.4], free: PLUS(100257), link: [VIZ, 'https://www.viz.com/wild-strawberry'],
           notes: [] },
@@ -159,7 +159,7 @@
   const BOOKS = SHELVES.flat();
   for (const b of BOOKS) {
     b.cover = Object.assign(new Image(), { alt: '' });
-    b.file = `books/covers/${b.id}.jpg`;
+    b.file = `books/covers/${b.id}.jpg?v=2`; // raise when pictures change
     if (b.side) b.side = new Image(); // real spine
   }
 
