@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The City</title>
+<style>
+  body { margin: 0; background: #fff; font: 13px/1 ui-monospace, monospace; }
+  nav { display: flex; gap: 8px; align-items: center; padding: 10px; border-bottom: 1px solid #000; }
+  button { font: inherit; background: #fff; color: #000; border: 1px solid #000; padding: 6px 9px; cursor: pointer; }
+  button:hover { background: #000; color: #fff; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 48px); }
+  .bare nav { display: none; }
+  .bare canvas { max-width: none; max-height: none; margin: 0; }
+</style>
+<nav>
+  <button data-k="s">scene</button>
+  <button data-k="p">prev</button>
+  <button data-k="n">next</button>
+  <button data-k="c">spot on/off</button>
+  <button data-k="m">hand: auto/messy/tidy</button>
+  <input type="color" id="hue" aria-label="spot color">
+  <span id="info"></span>
+</nav>
+<canvas id="c"></canvas>
+<script src="src/rng.js"></script>
+<script src="src/kit.js"></script>
+<script src="src/pipes.js"></script>
+<script src="src/facade.js"></script>
+<script src="src/scenes.js"></script>
+<script src="src/shaders.js"></script>
+<script src="src/meshes.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>

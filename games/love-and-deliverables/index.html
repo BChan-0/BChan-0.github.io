@@ -12,12 +12,14 @@
     #wait[hidden], #next[hidden] { display: none; }
     a { color: #8fbcff; }
     #next { position: fixed; right: 0.6rem; top: 0.6rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid #ffffff66; border-radius: 999px; background: #0e0e11cc; color: inherit; font: inherit; }
+    #sign { position: fixed; right: max(0.75rem, env(safe-area-inset-right, 0px)); bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); font-size: 0.6875rem; color: #a7adb8; pointer-events: none; }
   </style>
 </head>
 <body>
   <canvas id="game" tabindex="0" aria-label="HURCG: Love &amp; Deliverables, a visual novel. Press space to continue."></canvas>
   <div id="wait" role="status"><span>Loading the game…</span><progress max="1" value="0"></progress></div>
   <button id="next" type="button" hidden>Next ▸</button>
+  <footer id="sign">Bonnie Chan</footer>
   <script>
     const VERSION = '1'; // raise when Build changes
     const canvas = document.getElementById('game'), wait = document.getElementById('wait'), next = document.getElementById('next');

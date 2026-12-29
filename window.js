@@ -10,22 +10,64 @@
   let win = null;
 
   const open = opener => {
-    if (win?.src === opener.dataset.game) return win.restore();
-    win?.close();
-    const name = opener.dataset.title;
+    if (win) return win.add(opener);
+    const tabs = []; // { src, name, frame, tab, opener }
+    let now = null;
     const button = (label, sign, run) => {
       const b = make('button', { type: 'button', textContent: sign, title: label, onclick: run });
       b.setAttribute('aria-label', label);
       return b;
     };
-    const frame = make('iframe', { src: opener.dataset.game, title: name, allow: 'fullscreen; autoplay' });
     const larger = button('Maximize', '□', () => maximize(!big));
-    const head = make('header', {}, make('b', { textContent: name }), button('Minimize', '–', () => minimize()), larger, button('Close', '×', () => close()));
-    const node = make('section', { className: 'win' }, head, frame);
+    const strip = make('div', { className: 'strip' });
+    strip.setAttribute('role', 'tablist');
+    const head = make('header', {}, strip, button('Minimize', '–', () => minimize()), larger, button('Close', '×', () => close()));
+    const node = make('section', { className: 'win' }, head);
     node.setAttribute('role', 'dialog');
-    node.setAttribute('aria-label', name);
-    const chip = make('button', { type: 'button', className: 'chip', textContent: `▣ ${name}`, hidden: true, onclick: () => restore() });
-    chip.setAttribute('aria-label', `Restore ${name}`);
+    const chip = make('button', { type: 'button', className: 'chip', hidden: true, onclick: () => restore() });
+
+    const pick = t => {
+      now = t;
+      for (const o of tabs) {
+        o.frame.classList.toggle('away', o !== t);
+        o.tab.setAttribute('aria-selected', o === t);
+        o.tab.tabIndex = o === t ? 0 : -1;
+      }
+      node.setAttribute('aria-label', t.name);
+      chip.textContent = `▣ ${t.name}`;
+      chip.setAttribute('aria-label', `Restore ${t.name}`);
+      focusGame();
+    };
+    const add = from => {
+      let t = tabs.find(o => o.src === from.dataset.game);
+      if (!t) {
+        const name = from.dataset.title;
+        const frame = make('iframe', { src: from.dataset.game, title: name, allow: 'fullscreen; autoplay' });
+        const tab = make('div', { className: 'tab', title: name }, make('b', { textContent: name }), button(`Close ${name}`, '×', () => drop(t)));
+        tab.setAttribute('role', 'tab');
+        t = { src: from.dataset.game, name, frame, tab, opener: from };
+        tab.addEventListener('pointerdown', e => { if (!e.button && !e.target.closest('button')) pick(t); });
+        tab.addEventListener('keydown', e => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+          if (step) { const to = tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length]; pick(to); to.tab.focus(); }
+          else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(t); }
+        });
+        frame.addEventListener('load', () => { if (now === t) focusGame(); }); // keys go to the game
+        tabs.push(t);
+        strip.append(tab);
+        node.append(frame);
+      }
+      pick(t);
+      restore();
+    };
+    const drop = t => {
+      if (tabs.length < 2) return close();
+      const at = tabs.indexOf(t);
+      tabs.splice(at, 1);
+      t.tab.remove();
+      t.frame.remove();
+      if (now === t) pick(tabs[Math.min(at, tabs.length - 1)]);
+    };
 
     // starts at 16:9
     const w = Math.min(innerWidth - 16, 1040, (innerHeight - 140 - BAR) * 16 / 9);
@@ -38,7 +80,7 @@
       const b = big ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : box;
       Object.assign(node.style, { transform: `translate(${Math.round(b.x)}px, ${Math.round(b.y)}px)`, width: `${Math.round(b.w)}px`, height: `${Math.round(b.h)}px` });
     };
-    const focusGame = () => frame.focus({ preventScroll: true });
+    const focusGame = () => now?.frame.focus({ preventScroll: true });
     const maximize = on => {
       big = on;
       node.classList.toggle('big', on);
@@ -55,7 +97,7 @@
       chip.remove();
       removeEventListener('resize', place);
       win = null;
-      if (opener.offsetParent) opener.focus({ preventScroll: true });
+      if (now.opener.offsetParent) now.opener.focus({ preventScroll: true });
     };
 
     // drag
@@ -98,11 +140,11 @@
       node.append(grip);
     }
     node.addEventListener('pointerdown', e => e.stopPropagation()); // no ripples
-    frame.addEventListener('load', focusGame); // keys go to the game
     addEventListener('resize', place);
     document.body.append(node, chip);
     place();
-    win = { src: opener.dataset.game, restore, close };
+    win = { add };
+    add(opener);
   };
   for (const b of document.querySelectorAll('[data-game]')) b.addEventListener('click', () => open(b));
 })();
