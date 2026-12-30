@@ -376,6 +376,8 @@
       const top = solid([x0, ROUND, 0, x1, ROUND, 0, x1, DEEP - ROUND, 0, x0, DEEP - ROUND, 0], [0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 2, 0, 2, 3], shade);
       const mirror = new T.Reflector(top.geometry, { textureWidth: Math.round(W * sharp), textureHeight: Math.round(H * sharp), clipBias: 0.003, shader: GLOSS });
       Object.assign(mirror.material, { transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+      let on = true; // no mirrors on paper
+      Object.defineProperty(mirror, 'visible', { get: () => on && document.documentElement.dataset.theme !== 'light', set: v => { on = v; } });
       for (const [flat, up] of [[top, 0.004], [mirror, 0.008]]) { flat.rotation.x = -Math.PI / 2; flat.position.set(0, y + up, z); }
       const parts = [solid(p, uv, f, clear), solid(cap, capUv, capF, cut), top, mirror];
       for (const part of parts) { part.castShadow = false; if (part !== mirror) part.layers.set(1); } // light passes through, and the shelves stay out of the mirrors
@@ -874,6 +876,7 @@
     new ResizeObserver(() => { if (root.clientWidth && root.clientWidth !== size) { size = root.clientWidth; settle(); wake(); } }).observe(root);
     size = root.clientWidth;
     settle();
+    addEventListener('theme', wake);
     play = () => { began = performance.now(); over = calm.matches; wake(); };
     look = alone => { only = alone; settle(); if (over) { pose(99); renderer.render(scene, camera); } wake(); }; // drawn at once, nothing flashes
   };

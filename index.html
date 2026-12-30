@@ -1,27 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bonnie Chan</title>
   <meta name="description" content="Bonnie Chan studies computer science and sociology at Harvard, builds software ('wow so vague' -you, probably), and teaches data science.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#f4efe4">
   <meta property="og:title" content="Bonnie Chan">
   <meta property="og:description" content="Software, data consulting, and product work.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://bchan-0.github.io/">
-  <meta property="og:image" content="https://bchan-0.github.io/art/preview.jpg">
+  <meta property="og:image" content="https://bchan-0.github.io/art/preview.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Bonnie Chan, next to the Claude Code mascot drawn in ASCII">
+  <meta property="og:image:alt" content="Bonnie Chan, beside a koi pond with lily pads drawn in dots">
   <meta name="twitter:card" content="summary_large_image">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    document.documentElement.classList.add('js');
+    try { if ((new URLSearchParams(location.search).get('look') || localStorage.look) === 'dots') delete document.documentElement.dataset.theme; } catch {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@700&text=%E0%B6%9E&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="art/icon.png">
-  <link rel="stylesheet" href="styles.css?v=80">
+  <link rel="stylesheet" href="styles.css?v=81">
   <link rel="modulepreload" href="vendor/three.min.js?v=3">
 </head>
 <body>
@@ -47,7 +50,16 @@
         <a href="https://github.com/BChan-0">GitHub</a>
         <a href="https://www.linkedin.com/in/bonnie-chan-261aa3289">LinkedIn</a>
         <a href="mailto:bonniechan@college.harvard.edu">Email</a>
-        <button id="pause" type="button" aria-pressed="false">Freeze</button>
+        <span class="tools">
+          <button class="pause" type="button" title="Pause" aria-label="Pause">
+            <svg class="hold" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          </button>
+          <button class="look" type="button" title="Dark mode" aria-label="Dark mode">
+            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.4A8.2 8.2 0 1 1 10.6 4a6.4 6.4 0 0 0 9.4 9.4z"/></svg>
+            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zM12 2.5v1.5M12 20v1.5M2.5 12h1.5M20 12h1.5M5.3 5.3l1 1M17.7 17.7l1 1M5.3 18.7l1-1M17.7 6.3l1-1"/></svg>
+          </button>
+        </span>
       </p>
     </div>
   </header>
@@ -316,15 +328,17 @@
     </div>
   </dialog>
 
-  <script src="galaxy.js?v=39"></script>
+  <footer class="sign">Bonnie Chan</footer>
+
+  <script src="pond.js?v=1"></script>
+  <script src="galaxy.js?v=40"></script>
   <script src="book.js?v=9"></script>
   <script src="gallery.js?v=4"></script>
   <script src="model.js?v=7"></script>
   <script src="music.js?v=10"></script>
   <script src="window.js?v=2"></script>
   <script src="cards.js?v=9"></script>
-  <script src="books.js?v=107"></script>
+  <script src="books.js?v=108"></script>
   <script src="graph.js?v=3"></script>
-  <footer class="sign">Bonnie Chan</footer>
 </body>
 </html>
