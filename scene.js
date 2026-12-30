@@ -179,7 +179,8 @@ const noise = (x, y) => {
   return mix(mix(table[c + a], table[c + b], fx), mix(table[d + a], table[d + b], fx), fy);
 };
 
-let W, H, dpr, gap, cols, rows, trail, water, before, rippling, seeds, stars, cx, cy, RX, RY, tilt, big, sizes, inks, field, fresh, turn = 0;
+const used = [], first = new Int32Array(HUES * (VIVID + 1) * (FADES + 1)).fill(-1); // reused every frame
+let W, H, dpr, gap, cols, rows, trail, water, before, rippling, seeds, stars, cx, cy, RX, RY, tilt, big, sizes, inks, field, fresh, dots, chain, turn = 0;
 let nameX = 0, nameY = 0, nameW = 0, nameH = 0, baseH = 0, textW = 0;
 const resize = () => {
   W = document.documentElement.clientWidth; H = innerHeight;
@@ -192,6 +193,7 @@ const resize = () => {
   water = new Float32Array(cols * rows); before = new Float32Array(cols * rows); rippling = false;
   sizes = new Float32Array(cols * rows); inks = new Uint8Array(cols * rows); // filled by the pond
   field = new Float32Array(cols * rows * 4); fresh = true;
+  dots = new Float32Array(cols * rows * 3); chain = new Int32Array(cols * rows);
   // Background stars
   seeds = Float32Array.from({ length: cols * rows }, () => Math.random());
   stars = new Map();
@@ -440,11 +442,12 @@ const frame = now => {
   const live = nodes.filter(n => n.fade > 0.02);
   const all = fresh || Math.abs((open ? 1 : 0) - zoom) > 0.002; // or a third of rows per frame?
   fresh = false; turn++;
-  const paths = []; 
+  let count = 0;
+  used.length = 0;
   const plot = (key, x, y, r) => {
-    const path = paths[key] ||= new Path2D();
-    if (r < 1) path.rect(x - r, y - r, r * 2, r * 2); // too small
-    else { path.moveTo(x + r, y); path.arc(x, y, r, 0, 7); }
+    if (first[key] < 0) used.push(key);
+    dots[count * 3] = x; dots[count * 3 + 1] = y; dots[count * 3 + 2] = r;
+    chain[count] = first[key]; first[key] = count++;
   };
   const unit = gap * dpr / 2, grow = SWELL * (1 + held / 2);
   const small = mix(HOME.size, SECTION.size, zoom), large = mix(HOME.size, 1, zoom), dull = mix(HOME.color, SECTION.color, zoom);
@@ -570,12 +573,20 @@ const frame = now => {
       plot(color * (FADES + 1) + fade, X, Y, R);
     }
   }
-  paths.forEach((path, key) => {
+  for (const key of used) {
     const resting = light && key === Pond.inks.length;
     ctx.globalAlpha = resting ? 0.1 : light ? 1 : key % (FADES + 1) / FADES;
     ctx.fillStyle = resting ? pen : light ? Pond.inks[key] : dyes[key / (FADES + 1) | 0];
-    ctx.fill(path);
-  });
+    ctx.beginPath();
+    for (let k = first[key]; k >= 0; k = chain[k]) {
+      const x = dots[k * 3], y = dots[k * 3 + 1], r = dots[k * 3 + 2];
+      if (r < 1) ctx.rect(x - r, y - r, r * 2, r * 2); // too small
+      else { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); }
+    }
+    ctx.fill();
+    first[key] = -1;
+  }
+  ctx.beginPath();
   if (sus && !light) drawSus();
 };
 
