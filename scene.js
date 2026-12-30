@@ -1,7 +1,6 @@
-/* ---- Things to tweak ---- */
 const GAP = [5, 4];            // dot spacing in px: wide, narrow screens
 const DOTS = 60000;            // most dots on screen
-const SIZE = [0.14, 0.74];     // dot width in spacings: resting, full
+const SIZE = [0.14, 0.74];     // dot width in spacings
 const SPIN = 0.045;            // radians /sec
 const REACH = 110;             // cursor glow radius in px
 const GLOW = 0.6, SWELL = 0.75; // cursor
@@ -31,7 +30,7 @@ const SECTIONS = {
     c.stroke();
   } },
   fun: { hue: [0.2, 0.9], size: 2, photo: 'art/snorlax.png?v=2' },
-  me: { hue: [0.1, 0.8], size: 2, photo: 'art/me.png?v=2' },
+  me: { hue: [0.1, 0.8], size: 2, photo: 'art/me.png?v=3', edge: [0.6, 0.82] },
 };
 const ALIASES = { code: 'projects', novel: 'projects', education: 'me', contact: 'me', genshin: 'fun', books: 'fun', pokemon: 'fun' }; // old links and tabs
 
@@ -59,7 +58,7 @@ for (const a of document.querySelectorAll('#bar a')) {
   icon.setAttribute('aria-hidden', 'true');
   a.replaceChildren(icon, Object.assign(document.createElement('span'), { className: 'name', textContent: words }));
 }
-const HEAD = new Path2D('M0 0H160V100L124 104L120 116L112 129L99 140L88 145L77 145.5L66 142L54 133L45 120L40 108L36 100L0 92Z');
+const HEAD = new Path2D('M0 0H160V100L124 104L120 116L112 129L99 140L88 145L77 145.5L70 143L63 138L57 131L52 124L45 114L40 106L36 100L0 92Z');
 const OUTLINE = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #6b635a)`).join(' ');
 function addIcon(id, from, tone) {
   const to = $(`#bar a[href="#${id}"] canvas`).getContext('2d'), p = from.getImageData(0, 0, S, S);
@@ -130,9 +129,19 @@ const setPicture = async (id, source) => {
 };
 const toneAt = (n, mx, my) => {
   const s = Math.max(1, Math.round(gap / n.r * S / 4)); // half a dot
-  let tone = 0;
-  for (const y of [my - s, my + s]) for (const x of [mx - s, mx + s]) tone += n.tone[clamp(y, 0, S - 1) * S + clamp(x, 0, S - 1)] / 4;
-  return tone;
+  let tone = 0, all = 0;
+  for (const y of [my - s, my + s]) for (const x of [mx - s, mx + s]) { // only inside the picture
+    const k = clamp(y, 0, S - 1) * S + clamp(x, 0, S - 1);
+    tone += n.tone[k] * n.mask[k]; all += n.mask[k];
+  }
+  return all ? tone / all : 0;
+};
+const AROUND = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 4) * (i < 8 ? 1 : 2), Math.sin(i * Math.PI / 4) * (i < 8 ? 1 : 2)]);
+const roundAt = (n, mx, my) => { // darker toward the outline
+  const s = gap / n.r / n.size * S;
+  let inside = 0;
+  for (const [x, y] of AROUND) inside += n.mask[clamp(Math.round(my + y * s), 0, S - 1) * S + clamp(Math.round(mx + x * s), 0, S - 1)] / 16;
+  return mix(0.25, 1, smooth(0.4, 0.98, inside));
 };
 const blend = (node, k) => {
   if (!node.next || !node.tone) return;
@@ -492,7 +501,9 @@ const frame = now => {
           if (o > 0.02 && dist < 1.05) {
             let c = Pond.leaf[dx + dy > 0.4 ? 2 : dx + dy < -0.4 ? 0 : 1], s = 0.6;
             if (dist < 0.98 && mx >= 0 && my >= 0 && mx < S && my < S && n.mask[my * S + mx] > 0.35) {
-              const tone = smooth(0.15, 0.92, n.tone ? toneAt(n, mx, my) : 1);
+              const past = mx - Math.round(gap / n.r / n.size * S); 
+              const rim = n.edge && my > n.edge[0] * S && my < n.edge[1] * S && !(n.mask[my * S + past] > 0.35);
+              const tone = rim ? 0 : smooth(0.15, 0.92, n.tone ? toneAt(n, mx, my) : 1);
               c = Pond.tone(tone); s = mix(0.62, 0.82, Math.min(1, Math.abs(tone - 0.45) * 1.8));
             }
             s *= smooth(0.12, 0.72, clamp(0.5 + (1 - dist) * n.r / gap, 0, 1));
@@ -510,7 +521,7 @@ const frame = now => {
         hush = Math.min(hush, 1 - h * inside);
         tint = Math.max(tint, smooth(0.5, 1.2, e / (d + 0.01)));
         if (n.tone && pic > 0.4) {
-          d = mix(d, 0.05 + 0.95 * toneAt(n, mx, my), h * n.fade);
+          d = mix(d, 0.05 + 0.95 * toneAt(n, mx, my) * (n.edge ? roundAt(n, mx, my) : 1), h * n.fade);
           hue = mix(n.hue[0], n.hue[1], clamp(0.5 + (dx + dy) * 0.45, 0, 1));
         } else if (e > d) {
           d = e;
