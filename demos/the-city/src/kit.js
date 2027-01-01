@@ -1,4 +1,4 @@
-const CONCRETE = 0, BLACK = 1, SPOT = 2, PLAIN = 3, WIRE = 4
+const CONCRETE = 0, BLACK = 1, SPOT = 2, PLAIN = 3, STEP = 3.5, WIRE = 4, FIGURE = 1.5
 const SOLID = { cube: 0, tube: 1, drum: 1, ball: 2 }
 const SHAPES = ['cube', 'tube', 'drum', 'ball', 'cone', 'taper', 'wedge', 'arch']
 
@@ -7,15 +7,47 @@ const sub = (a, b) => add(a, b, -1)
 const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s]
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const len = a => Math.hypot(a[0], a[1], a[2])
+let len = a => Math.hypot(a[0], a[1], a[2])
 const norm = a => mul(a, 1 / len(a))
 const mix = (a, b, t) => add(a, sub(b, a), t)
+
+// shapes as n pieces
+function slices(shape, n) {
+  const out = []
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n
+    if (shape === 'wedge') out.push([0, [0, t - 0.5, -t / 2], [1, 1 / n, 1 - t]])
+    if (shape === 'taper') out.push([0, [0, t - 0.5, 0], [1 - 0.45 * t, 1 / n, 1 - 0.45 * t]])
+    if (shape === 'cone') out.push([1, [0, t - 0.5, 0], [1 - 0.55 * t, 1 / n, 1 - 0.55 * t]])
+    if (shape === 'arch') {
+      const open = 0.4 * Math.sqrt(Math.max(0, 1 - t * t))
+      for (const s of [-1, 1]) out.push([0, [s * (0.5 + open) / 2, t * 0.86 - 0.5, 0], [0.5 - open, 0.86 / n, 1]])
+    }
+  }
+  if (shape === 'arch') out.push([0, [0, 0.43, 0], [1, 0.14, 1]])
+  return out
+}
 
 class World {
   constructor(seed) {
     this.seed = seed
-    // how loose the drawing hand is: seeds come out either tidy or messy
+    // person scale, 1 = 1.85 units tall
+    this.man = 0.7
+    // mess
     const m = hash(seed, 77) / 4294967296
+    // mostly blank walls
+    this.flat = World.flat ?? hash(seed, 82) % 10 < 1
+    // fades to white
+    this.haze = World.haze ?? hash(seed, 81) % 5 < 1
+    // points of interest
+    this.marks = []
+    // standing room
+    this.spots = []
+    // clean, worn, derelict
+    this.wear = World.wear ?? [0.1, 0.5, 0.95][hash(seed, 78) % 3]
+    // layout
+    this.variant = World.variant ?? hash(seed, 79) % 12
+    this.event = World.event ?? ['none', 'none', 'machine', 'crack'][hash(seed, 80) % 4]
     this.mess = World.mess ?? (m < 0.5 ? m * 0.4 : 0.2 + m * 0.8)
     this.parts = Object.fromEntries(SHAPES.map(s => [s, []]))
     this.solids = []
@@ -25,14 +57,13 @@ class World {
     this.hulls = []
   }
 
-  // a hitbox: an oriented box, with an arch's opening cut out of it if it has one.
-  // Bridges, arches and viaducts claim theirs, and nothing may be built through a claimed one
+  // hitbox
   hull(o, x, y, z, arch = false) {
     const size = [x, y, z].map(len)
     return { o, round: 0, arch, dirs: [x, y, z].map(norm), half: size.map(v => v / 2), R: len(size) / 2 }
   }
 
-  // is p inside hitbox h, or within m of it
+  // p inside h or within m
   within(h, p, m = 0) {
     if (len(sub(p, h.o)) > h.R + m || !this.out(h, p, m)) return false
     if (!h.arch) return true
@@ -40,8 +71,7 @@ class World {
     return !(a > 0 && b > 0 && (dot(v, h.dirs[0]) / a) ** 2 + ((dot(v, h.dirs[1]) + h.half[1]) / b) ** 2 < 1)
   }
 
-  // do these hitboxes stand clear of every pipe and every hitbox already claimed?
-  // inset: also of everything solid, except within that distance of their two ends, which rest in walls
+  // inset ends can rest in walls
   fits(hulls, { m = 0.6, inset = Infinity } = {}) {
     for (const h of hulls) {
       for (const { p, q, r } of this.pipes) {
@@ -68,11 +98,18 @@ class World {
   claim(hulls) { this.hulls.push(...hulls) }
 
   put(shape, x, y, z, o, mat = CONCRETE) {
-    // anything with some bulk is remembered, so ropes and pipes can feel it.
-    // big: it has a face large enough to build a bridge off
-    const round = SOLID[shape], size = [x, y, z].map(len), by = [...size].sort((a, b) => a - b)
-    if (round !== undefined && mat === CONCRETE && by[1] >= 1 && by[2] >= 2)
-      this.solids.push({ o, round, big: by[1] >= 5, axes: [x, y, z].map(a => mul(a, 1 / dot(a, a))), dirs: [x, y, z].map(norm), half: size.map(v => v / 2), R: len(size) / 2 })
+    // big: enough face for a bridge
+    const by = [x, y, z].map(len).sort((a, b) => a - b)
+    if (mat === CONCRETE && by[1] >= 1 && by[2] >= 2) {
+      const solid = (round, x, y, z, o) => {
+        const size = [x, y, z].map(len), by = [...size].sort((a, b) => a - b)
+        return { o, round, big: by[1] >= 5, axes: [x, y, z].map(a => mul(a, 1 / dot(a, a))), dirs: [x, y, z].map(norm), half: size.map(v => v / 2), R: len(size) / 2 }
+      }
+      if (SOLID[shape] !== undefined) this.solids.push(solid(SOLID[shape], x, y, z, o))
+      // slices along the outline
+      else for (const [round, c, k] of slices(shape, Math.min(7, Math.max(2, Math.ceil(by[2] / 2)))))
+        this.solids.push(solid(round, mul(x, k[0]), mul(y, k[1]), mul(z, k[2]), add(add(add(o, x, c[0]), y, c[1]), z, c[2])))
+    }
     this.parts[shape].push(...x, ...y, ...z, ...o, mat, hash(...o.map(v => v * 50)) % 97)
   }
 
@@ -90,11 +127,11 @@ class World {
   beam(p, q, w, d = w, mat) { this.span('cube', p, q, w, d, mat) }
   tube(p, q, r, mat) { this.span(r > 3 ? 'drum' : 'tube', p, q, r * 2, r * 2, mat) }
 
-  // things that span between structures wait until the structures exist
+  // wait for structures
   defer(fn) { this.queue.push(fn) }
   flush() { while (this.queue.length) this.queue.shift()() }
 
-  // where the line p-q is inside one solid, as [t in, t out]
+  // inside a solid, [t in, t out]
   cut(s, p, d, lo, hi) {
     const a = s.axes.map(ax => dot(sub(p, s.o), ax)), b = s.axes.map(ax => dot(d, ax))
     const slab = i => {
@@ -118,8 +155,7 @@ class World {
     return ok ? [lo, hi] : null
   }
 
-  // fit a span to real surfaces: both ends land on something solid, or there is no span.
-  // The line may be extended a little to find them. hang: only the first end needs a hold
+  // both ends on something solid or null
   reach(p, q, { ext = 0.5, bed = 0.4, hang = false } = {}) {
     const d = sub(q, p), L = len(d), lo = -ext, hi = 1 + ext
     const ins = this.solids.map(s => this.cut(s, p, d, lo, hi)).filter(Boolean).sort((a, b) => a[0] - b[0])
@@ -143,19 +179,15 @@ class World {
     return best
   }
 
-  // somewhere a wire can plausibly come from: n points out of the surface, if there is one
-  // via: the first clear point outside it, when p itself sits on or in something
+  // n out of the surface
   anchor(p, n, kind, via) { this.anchors.push({ p, n, kind, via: via || (n ? add(p, n, 0.45) : p) }) }
 
-  // nothing solid stands between two points
   clear(p, q) {
     const d = sub(q, p), L = len(d), e = Math.min(0.1, 0.1 / L), mid = mix(p, q, 0.5)
     return !this.solids.some(s => len(sub(s.o, mid)) < s.R + L / 2 && this.cut(s, p, d, e, 1 - e))
   }
 
-  // how far point p must move to be m clear of solid s, or null if it already is
-  // from: where the point was before. It goes back out the side it came in by,
-  // so a rope lying on a wall is never pushed through a thin panel into the wall behind
+  // push to get p m clear of s, or null
   out(s, p, m, from) {
     const v = sub(p, s.o), l = s.dirs.map(d => dot(v, d)), h = s.half
     if (s.round === 0) {
@@ -191,7 +223,6 @@ class World {
     return u >= 1 || u < 1e-6 ? null : mul(v, 1 / u - 1)
   }
 
-  // an anchor is only usable if its way out is really in the open; a wall anchor may step further out to find it
   open(a) {
     if (a.ok !== undefined) return a.ok
     const blocked = p => this.solids.some(s => len(sub(p, s.o)) < s.R + 0.3 && this.out(s, p, 0.25))
@@ -204,8 +235,7 @@ class World {
 
   inside(p, m = 0) { return this.solids.some(s => s.big && len(sub(p, s.o)) < s.R + m && this.out(s, p, m)) }
 
-  // let a chain of points fall and settle against everything solid.
-  // slack: how much longer than the straight line it is. free: the far end is not held
+  // slack extra length
   rope(path, slack, r, free = false) {
     const legs = path.slice(1).map((b, i) => len(sub(b, path[i]))), run = legs.reduce((a, b) => a + b, 0)
     const p = path[0], q = path[path.length - 1]
@@ -238,10 +268,8 @@ class World {
           if (dx * dx + dy * dy + dz * dz > far * far) continue
           const push = this.out(s, q, m, was[i])
           if (!push) continue
-          // where it touches, it grips
           for (let c = 0; c < 3; c++) { pts[i][c] += push[c]; was[i][c] += (pts[i][c] - was[i][c]) * 0.7 }
         }
-        // the stretch between two points must stay out too, or it cuts corners
         for (let i = 0; i < n; i++) {
           const a = pts[i], b = pts[i + 1], c = mix(a, b, 0.5)
           for (const s of near) {
@@ -255,7 +283,7 @@ class World {
         }
       }
     }
-    // anything still passing through a corner gets an extra point bent round it
+    // bend round corners
     const bent = [pts[0]]
     for (let i = 1; i <= n; i++) {
       const a = pts[i - 1], d = sub(pts[i], a)
@@ -270,14 +298,12 @@ class World {
     return bent
   }
 
-  // can a wire leave anchor a towards b without passing back through its own wall
   leaves(a, b) { return !a.n || dot(norm(sub(b.p, a.p)), a.n) > -0.05 }
 
-  // fit: trim the line to the surfaces it crosses. Without it the ends are trusted as given
-  // free: only p is held and the rest hangs. hang: a long straight drop, not simulated
+  // trim to surfaces
   cable(p, q, sag, r = 0.12, { n = 18, strays = Math.round(this.mess * 2.4), hang = false, fit = true, free = false, via = [] } = {}) {
     const k = new Rng(this.seed, ...p.map(v => v * 16), ...q.map(v => v * 16))
-    // each wire carries its own id so the pen can vary it independently
+    // id varies the pen per wire
     const mat = WIRE + k.range(0.01, 0.98), s = fit ? 2.5 : 0.12
     const off = () => [k.range(-s, s), k.range(-s, s), k.range(-s, s)]
     for (let i = 0; i < strays; i++) this.cable(add(p, off()), add(q, off()), sag * k.range(0.4, 2.2) + k.range(0, fit ? 5 : 1.5), r * 0.7, { n, strays: 0, hang, fit, free, via })
@@ -290,12 +316,12 @@ class World {
     const pts = hang ? Array.from({ length: n + 1 }, (_, i) => mix(p, q, i / n)) : this.rope([p, ...via, q].filter((v, i, all) => !i || len(sub(v, all[i - 1])) > 1e-3), Math.max(0.004, 1.6 * (sag / L) ** 2), r, free)
     pts.forEach((b, i) => {
       if (!i) return
-      this.tube(pts[i - 1], b, r, mat)
+      this.tube(pts[i - 1], b, r * Math.min(1, this.man * 0.8), mat)
       if (i === Math.round(pts.length * 0.35) || i === Math.round(pts.length * 0.7)) this.anchor(b, null, 'cable')
     })
   }
 
-  // a wire between two rough places: each end moves to the nearest real anchor it can use
+  // snap to nearest anchor
   string(p, q, sag, r) {
     const near = at => this.anchors.map(a => [len(sub(a.p, at)), a]).filter(e => e[0] < 30 && !(e[1].used > 1) && this.open(e[1])).sort((x, y) => x[0] - y[0]).slice(0, 8).map(e => e[1])
     const A = near(p), B = near(q)
@@ -307,8 +333,8 @@ class World {
       }
   }
 
-  // scatter short wires over the anchors that pass `where`: tight drapes, loose spans and loose ends
   wires(r, count, where = () => true) {
+    count = Math.round(count * (0.25 + 1.3 * this.wear))
     const pool = this.anchors.filter(a => where(a) && this.open(a))
     if (pool.length < 2) return
     for (let i = 0; i < count; i++) {
@@ -317,7 +343,6 @@ class World {
       if (kind === 'dangle') {
         for (let k = 0; k < strands; k++) {
           const L = r.range(3, 24), end = add(a.via, [r.range(-0.2, 0.2) * L, -L, r.range(-0.2, 0.2) * L])
-          // it is only as long as the drop to whatever is underneath
           this.cable(a.p, this.reach(a.via, end, { hang: true, bed: -0.3 })[1], 0, rad, { fit: false, strays: 0, free: true, via: [a.via] })
         }
         continue
@@ -337,7 +362,7 @@ class World {
     }
   }
 
-  // pipe through points, rounding the corners
+  // pipe through points
   run(pts, r, mat) {
     for (const p of pts.slice(1, -1)) this.anchor(p, null, 'pipe', add(p, [0, r + 0.4, 0]))
     let from = pts[0]
@@ -368,27 +393,25 @@ class World {
     return Math.min(1, Math.max(0, (a * 0.72 + b * 0.28 - 0.5) * 2.1 + 0.42))
   }
 
-  // a walker caught mid-stride. s: height scale (1 is about 1.85 units tall). heading: which way
-  // they walk, in radians; 0 is straight away from the camera (-z), Math.PI / 2 is to the right.
-  // stride: 0 stands still, 1 is a brisk walk, more is a run
-  figure(x, y, z, s = 1, heading = 0, stride = 1) {
+  // 1 = 1.85 units tall 0 away PI / 2 right
+  figure(x, y, z, s = 1, heading = 0, stride = 1, slope = 0) {
     const f = [Math.sin(heading), 0, -Math.cos(heading)], side = [Math.cos(heading), 0, Math.sin(heading)], k = stride
-    const at = (fwd, up, out = 0) => add(add([x, y + up * s, z], f, fwd * s), side, out * s)
-    const limb = (a, b, w) => this.beam(a, b, w * s, w * s, BLACK)
+    const at = (fwd, up, out = 0) => add(add([x, y + (up + (up < 0.6 ? slope * fwd : 0)) * s, z], f, fwd * s), side, out * s)
+    const limb = (a, b, w) => this.beam(a, b, w * s, w * s, FIGURE)
     const lean = 0.1 * k, hip = 0.86 - 0.04 * k
-    // leading leg reaches out almost straight; trailing leg is bent with the heel coming up
+    // legs
     limb(at(lean * 0.3, hip, 0.1), at(0.2 * k, 0.44, 0.1), 0.18)
     limb(at(0.2 * k, 0.46, 0.1), at(0.36 * k, 0, 0.1), 0.15)
     limb(at(lean * 0.3, hip, -0.1), at(-0.14 * k, 0.42, -0.1), 0.18)
     limb(at(-0.14 * k, 0.44, -0.1), at(-0.46 * k, 0.05 + 0.14 * k, -0.1), 0.15)
-    // body tipped into the walk, long coat trailing behind
+    // body
     limb(at(lean * 0.3, hip - 0.08), at(lean * 1.5, 1.5), 0.42)
     limb(at(lean * 0.2, hip + 0.1), at(-0.16 * k, 0.5), 0.3)
-    // arms swing against the legs
+    // arms
     limb(at(lean * 1.4, 1.44, 0.27), at(lean - 0.26 * k, 0.9, 0.3), 0.12)
     limb(at(lean * 1.4, 1.44, -0.27), at(lean + 0.28 * k, 0.94, -0.3), 0.12)
     const head = at(lean * 2, 1.68)
-    this.shape('ball', ...head, 0.27 * s, 0.32 * s, 0.28 * s, BLACK)
+    this.shape('ball', ...head, 0.27 * s, 0.32 * s, 0.28 * s, FIGURE)
   }
 }
 
@@ -402,7 +425,7 @@ function noise3(x, y, z, seed) {
   return sum
 }
 
-// how far things stick out of a wall, on a coarse grid
+// distance out of a wall
 class Relief {
   constructor(w, h) {
     this.s = Math.max(1.2, Math.max(w, h) / 40)
@@ -420,7 +443,7 @@ class Relief {
   }
 }
 
-// a wall-local frame: u right, v up, n out of the wall
+// wall-local frame
 class Face {
   constructor(world, o, u, n, v = [0, 1, 0]) { Object.assign(this, { world, o, u, n, v, off: [0, 0, 0] }) }
   at(a, b, c) { return add(add(add(this.o, this.u, a), this.v, b), this.n, c) }
@@ -434,9 +457,7 @@ class Face {
   port(a, b) { this.relief?.ports.push([this.off[0] + a, this.off[1] + b]) }
   shape(name, a, b, c, w, h, d, mat, flip = 1) {
     this.mark(a, b, w, h, c + d)
-    // dark openings let wires out
     if (mat === BLACK) for (const k of w > 3 ? [0.2, 0.8] : [0.5]) this.world.anchor(this.at(a + w * k, b + h * (w > 3 ? 0.85 : 0.5), c + d + 0.05), this.n, 'dark')
-    // a ledge holds its wire on top, back from the lip, so the wire has to come over the edge
     if (name === 'cube' && mat === undefined && d >= 1 && w >= 1.5) {
       const x = a + w * (0.25 + 0.5 * (hash(a * 31, b * 17, w * 7) % 100) / 100)
       this.world.anchor(this.at(x, b + h + 0.05, c + d * 0.35), null, 'ledge', this.at(x, b + h + 0.35, c + d + 0.4))

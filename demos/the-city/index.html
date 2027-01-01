@@ -7,24 +7,35 @@
   button { font: inherit; background: #fff; color: #000; border: 1px solid #000; padding: 6px 9px; cursor: pointer; }
   button:hover { background: #000; color: #fff; }
   canvas { display: block; margin: 0 auto; max-width: 100%; max-height: calc(100vh - 48px); }
+  main { position: relative; min-height: calc(100vh - 48px); }
+  #load { position: absolute; inset: 0; display: none; flex-direction: column; gap: 14px; align-items: center; justify-content: center; background: #fffc; }
+  #load.on { display: flex; }
+  #load i { width: 44px; height: 44px; border: 4px solid #ccc; border-top-color: #000; border-radius: 50%; animation: turn 0.9s linear infinite; will-change: transform; }
+  #load.stuck i { display: none; }
+  @keyframes turn { to { transform: rotate(360deg); } }
   .bare nav { display: none; }
   .bare canvas { max-width: none; max-height: none; margin: 0; }
 </style>
 <nav>
-  <button data-k="s">scene</button>
+  <button data-k="t">scene</button>
   <button data-k="p">prev</button>
   <button data-k="n">next</button>
-  <button data-k="c">spot on/off</button>
-  <button data-k="m">hand: auto/messy/tidy</button>
-  <input type="color" id="hue" aria-label="spot color">
   <span id="info"></span>
 </nav>
-<canvas id="c"></canvas>
+<main>
+  <canvas id="c"></canvas>
+  <div id="load" role="status"><i></i><span id="say"></span></div>
+</main>
 <script src="src/rng.js"></script>
 <script src="src/kit.js"></script>
+<script src="src/fast.js"></script>
 <script src="src/pipes.js"></script>
+<script src="src/fast-late.js"></script>
 <script src="src/facade.js"></script>
+<script src="src/pieces.js"></script>
+<script src="src/forms.js"></script>
 <script src="src/scenes.js"></script>
+<script src="src/view.js"></script>
 <script src="src/shaders.js"></script>
 <script src="src/meshes.js"></script>
 <script src="src/render.js"></script>

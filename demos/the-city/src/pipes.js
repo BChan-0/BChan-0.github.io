@@ -84,7 +84,8 @@ function lay(f, path, rad) {
 }
 
 function fitting(f, [a, b, c], rad, r) {
-  const k = r.weighted([['flange', 3], ['box', 2], ['ball', 1.2]])
+  // end in collar or junction box
+  const k = r.weighted([['flange', 3], ['box', 2]])
   if (k === 'flange') f.tube([a, b, c - 0.1], [a, b, c + 0.3], rad * 1.8)
   if (k === 'box') f.box(a - rad * 2, b - rad * 2.4, c, rad * 4, rad * 4.8, rad * 2 + 0.25)
   if (k === 'ball') f.shape('ball', a - rad * 2, b - rad * 2, c - rad * 1.4, rad * 4, rad * 4, rad * 4)
@@ -104,14 +105,13 @@ function brackets(f, pts, rad) {
 
 function plumb(f, w, h, r, tries) {
   const rel = f.relief, { nx, ny, s } = rel
-  // pipes go from one fitting to another, in banks. With nothing to connect there is no pipe
   if (nx < 6 || ny < 6 || rel.ports.length < 2) return
   const cell = ([a, b]) => [Math.min(nx - 1, Math.max(0, Math.floor(a / s))), Math.min(ny - 1, Math.max(0, Math.floor(b / s)))]
   for (let i = 0; i < tries; i++) {
     const p = r.pick(rel.ports), q = r.pick(rel.ports)
     const a = cell(p), b = cell(q), n = r.weighted([[2, 3], [3, 2], [5, 1.4]])
     if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 6) continue
-    const rad = Math.min(s * 0.42, r.pick([0.16, 0.24, 0.24, 0.42, 0.5]))
+    const rad = Math.min(s * 0.42, r.pick([0.16, 0.24, 0.24, 0.42, 0.5]) * f.world.man * 0.9)
     for (let k = 0; k < n; k++) {
       const path = a[0] + k < nx && b[0] + k < nx && route(rel, [a[0] + k, a[1]], [b[0] + k, b[1]])
       if (!path) continue

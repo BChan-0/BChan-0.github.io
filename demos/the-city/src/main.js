@@ -1,45 +1,70 @@
 const q = new URLSearchParams(location.search)
 const $ = id => document.getElementById(id)
+const names = Object.keys(scenes), any = names.filter(n => n !== 'scroll')
 const state = {
-  scene: q.get('scene') || 'canyon',
+  scene: names.includes(q.get('scene')) ? q.get('scene') : null,
   seed: +(q.get('seed') || 7),
-  hue: '#' + (q.get('hue') || 'e23a1c'),
-  at: +(q.get('at') || 0),
-  mess: q.has('mess') ? +q.get('mess') : null
+  at: +(q.get('at') || 0)
 }
-const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+// for testing
+World.wear = { clean: 0.1, worn: 0.5, derelict: 0.95 }[q.get('wear')] ?? null
+World.stone = q.has('mat') ? q.get('mat') === 'stone' : null
+World.event = q.get('event')
+World.flat = q.has('flat') ? q.get('flat') !== '0' : null
+World.haze = q.has('haze') ? q.get('haze') !== '0' : null
+World.variant = q.has('var') ? +q.get('var') : null
+World.mess = q.has('mess') ? +q.get('mess') : null
+World.form = q.get('form')
+
 const view = new Renderer($('c'))
-const names = Object.keys(scenes)
-let built
+const fixed = q.has('w') && q.has('h') ? [+q.get('w'), +q.get('h')] : null
+const kind = () => state.scene || any[deal(state.seed, any.length, 83)]
+// same pixel count
+const size = aspect => fixed || [Math.sqrt(1540000 * aspect), Math.sqrt(1540000 / aspect)].map(v => Math.round(v / 2) * 2)
 
 function render() {
-  const key = [state.scene, state.seed, state.at, state.mess].join()
-  World.mess = state.mess
-  if (key !== built) view.load(scenes[state.scene](state.seed, state.at))
-  built = key
-  const wide = state.scene === 'scroll'
-  view.resize(+(q.get('w') || (wide ? 2000 : 1100)), +(q.get('h') || (wide ? 800 : 1400)))
-  view.draw({ paper: [1, 1, 1], black: [0, 0, 0], spot: rgb(state.hue) })
-  $('info').textContent = `${state.scene} / ${state.seed} / ${state.mess === null ? 'auto' : state.mess ? 'messy' : 'tidy'}`
+  const scene = scenes[kind()](state.seed, state.at)
+  view.load(scene)
+  let look = scene
+  if (scene.ortho) {
+    view.extra(scene.figure)
+    view.resize(...(fixed || [2000, 800]))
+  } else {
+    look = compose(scene, { aspect: q.has('free') || !fixed ? 0 : fixed[0] / fixed[1], only: q.get('shot'), judge: l => view.judge(l) })
+    if (q.has('cam')) look = fromCam(q.get('cam').split(',').map(Number), look)
+    view.extra(look.figure)
+    view.resize(...size(look.aspect))
+  }
+  view.draw({ paper: [1, 1, 1], black: [0, 0, 0], spot: [1, 1, 1] }, look)
+  $('info').textContent = `${kind()} / ${state.seed}`
+  document.title = `The City: ${kind()} ${state.seed} ${look.name || ''} ${look.worth ? look.worth.toFixed(2) : ''}`
 }
 
-function spotOff() {
-  if (state.hue === '#ffffff') state.hue = $('hue').value
-  else state.hue = '#ffffff'
+// loading
+let waiting = false
+function busy() { return waiting }
+const say = (text, stuck) => { $('load').className = text ? (stuck ? 'on stuck' : 'on') : ''; $('say').textContent = text }
+function go() {
+  $('info').textContent = `${kind()} / ${state.seed}`
+  if (waiting) return
+  waiting = true
+  say('building')
+  requestAnimationFrame(() => setTimeout(() => {
+    try { render(); say('') } catch (e) { console.error(e); say(`seed ${state.seed} could not be built: ${e.message}`, true) }
+    waiting = false
+  }, 60))
 }
+$('c').addEventListener('webglcontextlost', () => say('the graphics card dropped the picture. Reload the page', true))
 
 const keys = {
   n: () => state.seed++,
   p: () => state.seed--,
-  s: () => (state.scene = names[(names.indexOf(state.scene) + 1) % names.length]),
-  c: spotOff,
-  m: () => (state.mess = state.mess === null ? 1 : state.mess ? 0 : null),
+  t: () => (state.scene = [null, ...names][([null, ...names].indexOf(state.scene) + 1) % (names.length + 1)]),
   ArrowRight: () => (state.at += 40),
   ArrowLeft: () => (state.at -= 40)
 }
-addEventListener('keydown', e => { if (keys[e.key]) { keys[e.key](); render() } })
-for (const b of document.querySelectorAll('button')) b.onclick = () => { keys[b.dataset.k](); render() }
-$('hue').value = state.hue
-$('hue').oninput = e => { state.hue = e.target.value; render() }
+addEventListener('keydown', e => { if (keys[e.key] && !e.metaKey && !e.ctrlKey) { keys[e.key](); go() } })
+for (const b of document.querySelectorAll('button')) b.onclick = () => { keys[b.dataset.k](); go() }
 if (q.has('bare')) document.body.className = 'bare'
-render()
+// screenshots
+q.has('bare') ? render() : go()

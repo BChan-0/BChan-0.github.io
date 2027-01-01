@@ -20,8 +20,8 @@ const modules = {
   },
 
   pipes(f, w, h, r) {
-    const rad = r.pick([0.25, 0.4, 0.6]), out = rad + 0.7
-    for (let x = rad * 2; x < w - rad * 1.5; x += rad * r.pick([2.6, 2.6, 4])) {
+    const rad = r.pick([0.25, 0.4, 0.6]) * f.world.man * 0.75, out = rad + 0.5
+    for (let x = rad * 2; x < w - rad * 1.5; x += rad * r.pick([2.6, 2.6, 2.6, 4, 9])) {
       const lo = r.range(0.02, 0.2) * h + rad, hi = r.range(0.8, 0.98) * h - rad
       f.mark(x - rad, lo, rad * 2, hi - lo, out + rad)
       f.world.run([[x, lo, -0.2], [x, lo, out], [x, hi, out], [x, hi, -0.2]].map(p => f.at(...p)), rad)
@@ -33,12 +33,13 @@ const modules = {
 
   ledge(f, w, h, r) {
     const d = r.range(1.6, 4), n = Math.max(1, Math.floor(h / r.range(4, 7)))
+    const railed = d < 2.6 && r.chance(0.3)
     for (let i = 0; i < n; i++) {
       const y = (i + 0.1) * h / n
       f.box(0, y, 0, w, 0.45, d)
-      rail(f, [0, y + 0.45, d - 0.1], [w, y + 0.45, d - 0.1])
+      if (railed) rail(f, [0, y + 0.45, d - 0.1], [w, y + 0.45, d - 0.1], 1.6 * f.world.man)
       for (let x = 0.4; x < w - 0.4; x += 3.2) f.shape('wedge', x, y - d * 0.7, 0, 0.35, d * 0.7, d * 0.85, CONCRETE, -1)
-      f.box(w * r.range(0.1, 0.7), y + 0.45, 0, 1.1, 2.2, 0.08, BLACK)
+      f.box(w * r.range(0.1, 0.7), y + 0.45, 0, 1.1 * f.world.man, 2.2 * f.world.man, 0.08, BLACK)
     }
   },
 
@@ -54,7 +55,7 @@ const modules = {
   opening(f, w, h, r) {
     const d = r.range(1, 3), t = Math.min(w, h) * r.range(0.08, 0.2)
     f.box(0, 0, 0, w, h, 0.05, BLACK)
-    if (r.chance(0.55)) f.shape('arch', 0, 0, 0, w, h, d)
+    if (r.chance(0.55) && f.world.stone) f.shape('arch', 0, 0, 0, w, h, d)
     else {
       frame(f, w, h, t, d)
       if (r.chance(0.6)) for (let x = t; x < w - t; x += 1.6) f.tube([x, t, d * 0.4], [x, h - t, d * 0.4], 0.1)
@@ -71,9 +72,8 @@ const modules = {
     f.port(x, y - rad - 1)
   },
 
-  // a header pipe with risers tapping off it into the wall, each on its saddle
   manifold(f, w, h, r) {
-    const rad = Math.min(0.5, h * 0.08, w * 0.08), out = rad + 0.5, y0 = h * r.range(0.15, 0.4), step = rad * r.pick([5, 7, 10])
+    const rad = Math.min(0.5 * f.world.man, h * 0.08, w * 0.08), out = rad + 0.5, y0 = h * r.range(0.15, 0.4), step = rad * r.pick([5, 7, 10])
     f.tube([rad, y0, out], [w - rad, y0, out], rad)
     for (let x = step / 2; x < w - rad; x += step) {
       const top = h * r.range(0.6, 0.95)
@@ -85,7 +85,6 @@ const modules = {
     f.port(w + 1, y0)
   },
 
-  // a recessed bay holding a bank of cells, strapped in
   bay(f, w, h, r) {
     const t = Math.min(w, h) * 0.1, d = r.range(0.8, 1.8), n = Math.max(1, Math.round((w - 2 * t) / r.range(1.2, 2.4))), s = (w - 2 * t) / n
     f.box(0, 0, 0, w, h, 0.05, BLACK)
@@ -96,23 +95,24 @@ const modules = {
   },
 
   stairs(f, w, h, r) {
-    const run = Math.min(w - 1, r.range(5, 9)), d = 1.5
-    if (run < 3) return
+    const M = f.world.man, run = Math.min(w - 1.6 * M, r.range(5, 9) * M), d = 1.4 * M, tread = 0.27 * M, rise = 0.19 * M, k = rise / tread
+    if (run < 2) return
     let y = 0, dir = 1
-    while (y + run * 0.7 < h) {
-      const n = Math.floor(run / 0.4), a = dir > 0 ? 0.5 : 0.5 + run
-      for (let i = 0; i < n; i++) f.box(a + dir * i * 0.4 - (dir < 0 ? 0.4 : 0), y + i * 0.28, 0.3, 0.42, 0.14, d)
-      f.beam([a, y + 1, d + 0.3], [a + dir * run, y + 1 + run * 0.7, d + 0.3], 0.09)
-      f.beam([a, y, d + 0.3], [a + dir * run, y + run * 0.7, d + 0.3], 0.22)
-      y += run * 0.7
-      f.box(a + dir * run - 0.8, y - 0.2, 0, 1.6, 0.2, d + 0.6)
-      f.box(a + dir * run - 0.5, y, 0, 1, 2.1, 0.06, BLACK)
+    const railed = r.chance(0.5)
+    while (y + run * k < h) {
+      const n = Math.floor(run / tread), a = dir > 0 ? 0.8 * M : 0.8 * M + run
+      for (let i = 0; i < n; i++) f.box(a + dir * i * tread - (dir < 0 ? tread : 0), y + i * rise, 0.2, tread * 1.05, rise * 0.5, d)
+      if (railed) f.beam([a, y + M, d + 0.2], [a + dir * run, y + M + run * k, d + 0.2], 0.06)
+      f.beam([a, y, d + 0.2], [a + dir * run, y + run * k, d + 0.2], 0.2 * M)
+      y += run * k
+      f.box(a + dir * run - 0.8 * M, y - 0.15, 0, 1.6 * M, 0.15, d + 0.4)
+      f.box(a + dir * run - 0.5 * M, y, 0, M, 2.1 * M, 0.06, BLACK)
       dir = -dir
     }
   }
 }
 
-// lettering: each glyph is a few ruled strokes on a grid, a writing nobody alive can read
+// glyphs: a few strokes on a grid
 function glyph(f, x, y, s, r) {
   const w = s * 0.7, t = s * 0.1, put = (a, b, c, d) => f.world.put('cube', mul(f.u, c), mul(f.v, d), mul(f.n, 0.06), f.at(a + c / 2, b + d / 2, 0.03), BLACK)
   for (let i = 0, n = r.int(3, 6); i < n; i++) {
@@ -123,8 +123,6 @@ function glyph(f, x, y, s, r) {
 }
 
 const quiet = {
-  // a blank expanse is only ever broken by something worth reading: a designation plate,
-  // standing off the wall on its brackets
   sign(f, w, h, r) {
     const tall = h > w * 1.4, n = r.int(2, 6), long = tall ? h : w, across = tall ? w : h
     const s = Math.min(across * 0.34, long * 0.7 / (n * (tall ? 1.2 : 0.9)), 9)
@@ -139,9 +137,10 @@ const quiet = {
   slit: (f, w, h, r) => f.box(w * r.range(0.2, 0.8), h * 0.15, 0, 0.5, h * r.range(0.3, 0.7), 0.06, BLACK),
   door(f, w, h, r) {
     const x = w * r.range(0.2, 0.7), y = h * r.range(0.1, 0.7)
-    f.box(x, y, 0, 1.2, 2.3, 0.06, BLACK)
-    f.box(x - 0.8, y - 0.3, 0, 2.8, 0.3, 1.6)
-    rail(f, [x - 0.8, y, 1.5], [x + 2, y, 1.5], 0.9)
+    const M = f.world.man
+    f.box(x, y, 0, 1.2 * M, 2.3 * M, 0.06, BLACK)
+    f.box(x - 0.8 * M, y - 0.3 * M, 0, 2.8 * M, 0.3 * M, 1.6 * M)
+    if (r.chance(0.3)) rail(f, [x - 0.8 * M, y, 1.5 * M], [x + 2 * M, y, 1.5 * M], 0.9 * M)
   },
   lamp: (f, w, h, r) => f.box(w * r.range(0.2, 0.8), h * r.range(0.2, 0.8), 0, 0.5, 1.6, 0.3, SPOT),
   hole(f, w, h, r) {
@@ -156,7 +155,6 @@ const quiet = {
   }
 }
 
-// everything here has a job: it carries, vents, stores or gives access. Nothing is scattered for texture
 const table = [['ribs', 2], ['louvers', 1.6], ['windows', 1.2], ['pipes', 2.4], ['ledge', 1.4], ['tank', 1.6], ['opening', 1.6], ['porthole', 0.8], ['manifold', 2.4], ['bay', 2], ['stairs', 0.6]]
 
 function frame(f, w, h, t, d) {
@@ -167,17 +165,17 @@ function frame(f, w, h, t, d) {
 }
 
 function rail(f, a, b, gap = 1.6) {
-  const n = Math.max(1, Math.round(len(sub(b, a)) / gap)), up = [0, 1.1, 0]
-  f.beam(add(a, up), add(b, up), 0.09)
-  f.beam(add(a, up, 0.5), add(b, up, 0.5), 0.05)
+  const n = Math.max(1, Math.round(len(sub(b, a)) / gap)), up = [0, 1.1 * f.world.man, 0]
+  f.beam(add(a, up), add(b, up), 0.065)
+  f.beam(add(a, up, 0.5), add(b, up, 0.5), 0.04)
   for (let i = 0; i <= n; i++) {
     const p = mix(a, b, i / n)
-    f.beam(p, add(p, up), 0.07)
+    f.beam(p, add(p, up), 0.05)
   }
 }
 
 function split(f, w, h, r, o) {
-  const busy = f.world.density(f.at(w / 2, h / 2, 0)) + o.bias
+  const busy = f.world.density(f.at(w / 2, h / 2, 0)) + o.bias - (f.world.flat ? 0.22 : 0)
   const big = Math.max(w, h), size = o.min * (busy < 0.4 ? 3.4 : busy < 0.62 ? 1.6 : o.fine)
   if (big > size * 1.6 && (big > size * 4 || r.chance(0.86))) {
     const k = r.pick([0.2, 0.25, 0.38, 0.5, 0.62, 0.8])
@@ -194,10 +192,12 @@ function split(f, w, h, r, o) {
   const g = r.range(0, 0.5), inner = f.shift(g, g, 0), W = w - 2 * g, H = h - 2 * g
   if (W < 1.5 || H < 1.5) return
   if (busy > 0.62 || r.chance((busy - 0.35) * 1.5)) return modules[r.weighted(table)](inner, W, H, r)
-  if (r.chance(o.quiet)) quiet[r.weighted([['sign', 5], ['door', 1], ['slit', 1], ['lamp', 0.6], ['hole', 1], ['row', 0.8]])](inner, W, H, r)
+  const wear = f.world.wear
+  if (wear > 0.3 && !f.world.flat && W > 5 && H > 5 && r.chance(0.15 * wear * (f.world.stone ? 1 : 0.4))) return peel(inner, W, H, r)
+  if (r.chance(o.quiet * (f.world.flat ? 0.3 : 1))) quiet[r.weighted([['sign', 5], ['door', 1], ['slit', 1], ['lamp', 0.6], ['hole', 1], ['row', 0.8]])](inner, W, H, r)
 }
 
-// fine: how small the pieces get where detail gathers. quiet: how often a blank panel gets a lone door, lamp or slit
+// fine: smallest pieces. quiet: odds a blank panel gets a door, lamp or slit
 function facade(f, w, h, r, { min = 7, lift = 3.5, bias = 0, pipes = 0, fine = 0.75, quiet = 0.3 } = {}) {
   f.relief = new Relief(w, h)
   split(f, w, h, r, { min, lift, bias, fine, quiet })
@@ -243,10 +243,47 @@ function ruin(world, x, y, z, w, d, r) {
   }
 }
 
+// peeling stone
+function peel(f, w, h, r) {
+  const s = Math.min(w, h) * r.range(0.25, 0.55), x = w * r.range(0.3, 0.7), y = h * r.range(0.35, 0.7), world = f.world
+  for (let i = 0; i < 6; i++) {
+    const a = s * r.range(0.3, 0.8), b = s * r.range(0.2, 0.6)
+    f.box(x + r.range(-0.4, 0.4) * s - a / 2, y + r.range(-0.3, 0.3) * s - b / 2, 0, a, b, 0.05, BLACK)
+  }
+  for (let i = 0, k = r.int(2, 5); i < k; i++) {
+    const a = s * r.range(0.15, 0.4), b = s * r.range(0.2, 0.6), t = r.range(0.25, 0.9)
+    const down = add(mul(f.v, -Math.cos(t)), f.n, Math.sin(t)), hinge = f.at(x + r.range(-0.5, 0.5) * s, y + r.range(-0.3, 0.5) * s, 0.06)
+    world.put('cube', mul(f.u, a), mul(down, b), mul(cross(f.u, down), 0.1), add(hinge, down, b / 2))
+  }
+  world.defer(() => {
+    for (let i = 0, k = r.int(2, 4); i < k; i++) {
+      const pa = [x + r.range(-0.4, 0.4) * s, y + r.range(-0.2, 0.3) * s], pb = [pa[0] + r.range(-0.5, 0.5) * s, pa[1] + r.range(-0.2, 0.2) * s]
+      const p = f.at(...pa, 0.06), q = f.at(...pb, 0.06), d = len(sub(q, p))
+      if (d < 0.6) continue
+      world.cable(p, q, d * r.range(0.5, 1.4), r.range(0.06, 0.14), { fit: false, strays: 0, via: [f.at(...pa, 0.6), f.at(...pb, 0.6)] })
+    }
+  })
+}
+
+// torn underside. f: v up, origin on the underside
+function rupture(f, x, z, s, r) {
+  const world = f.world
+  for (let i = 0; i < 4; i++) {
+    const w = s * r.range(0.35, 1), d = s * r.range(0.25, 0.7)
+    f.box(x + r.range(-0.3, 0.3) * s - w / 2, -0.07, z + r.range(-0.25, 0.25) * s - d / 2, w, 0.07, d, BLACK)
+  }
+  for (let i = 0, n = r.int(4, 9); i < n; i++) {
+    const a = f.at(x + r.range(-0.45, 0.45) * s, -0.1, z + r.range(-0.3, 0.3) * s), via = add(a, [0, -0.5, 0])
+    const L = r.range(4, 14) * (r.chance(0.3) ? 4 : 1), straight = r.chance(0.6)
+    const end = world.reach(via, add(a, straight ? [0, -L, 0] : [r.range(-0.12, 0.12) * L, -L, r.range(-0.12, 0.12) * L]), { hang: true, bed: -0.3 })
+    if (!end) continue
+    world.cable(a, end[1], 0, r.range(0.06, 0.16), straight ? { fit: false, strays: 0, hang: true, n: 3 } : { fit: false, strays: 0, free: true, via: [via] })
+  }
+}
+
 function bridge(world, p, q, r, w = r.range(3, 8), keep = false) {
-  const t = r.range(0.8, 2.5), want = r.pick(['truss', 'pipe', 'arch', 'arch', 'plain']), h = want === 'truss' ? r.range(4, 8) : 0
-  // the deck and whatever hangs under it claim their space. If a pipe, another bridge or a
-  // building is already there, the bridge drops its underside, moves up or down, or is not built
+  const t = r.range(0.8, 2.5), picked = r.pick(['truss', 'pipe', 'arch', 'arch', 'plain']), want = world.stone ? (picked === 'plain' ? 'plain' : 'arch') : picked === 'arch' ? 'truss' : picked, h = want === 'truss' ? r.range(4, 8) : 0
+  // if blocked: drop the underside, move up or down, or skip
   const plan = (a, b, kind) => {
     const dir = norm(sub(b, a)), L = len(sub(b, a)), f = new Face(world, a, dir, norm(cross(dir, [0, 1, 0])))
     const hulls = [f.hull(0, -t, -w / 2 - 0.3, L, t + 2.4, w + 0.6)]
@@ -266,9 +303,11 @@ function bridge(world, p, q, r, w = r.range(3, 8), keep = false) {
   const { f, L, kind } = made
   world.claim(made.hulls)
   f.box(0, -t, -w / 2, L, t, w)
+  for (const k of [0.3, 0.45, 0.6, 0.72]) world.spots.push(f.at(L * k, 0, 0))
   for (let x = 2; x < L - 1; x += 7) for (const s of [-1, 1]) world.anchor(f.at(x, -t, s * w / 2), mul(f.n, s), 'edge', f.at(x, -t - 0.3, s * (w / 2 + 0.4)))
-  rail(f, [0, 0, w / 2 - 0.2], [L, 0, w / 2 - 0.2], 2.2)
-  rail(f, [0, 0, -w / 2 + 0.2], [L, 0, -w / 2 + 0.2], 2.2)
+  // own rng, leaves the rest of the scene alone
+  const rr = new Rng(world.seed, 91, Math.round(p[1] * 7), Math.round(p[2] * 7))
+  if ((kind === 'plain' || kind === 'truss') && L > 16 && rr.chance(0.75 * world.wear) && world.wear > 0.3) world.defer(() => rupture(f.shift(0, -t, 0), L * rr.range(0.2, 0.8), rr.range(-0.2, 0.2) * w, Math.min(w * 0.7, 4), rr))
   if (kind === 'truss') {
     const n = Math.round(L / h)
     for (const z of [-w / 2, w / 2]) {
@@ -280,18 +319,18 @@ function bridge(world, p, q, r, w = r.range(3, 8), keep = false) {
       }
     }
   }
-  if (kind === 'pipe') for (const z of [-w * 0.3, w * 0.3]) f.tube([0, -t - 1, z], [L, -t - 1, z], 0.9)
+  if (kind === 'pipe') for (let q = 0, m = Math.max(3, Math.floor(w * 0.8)); q < m; q++) { const z = ((q + 0.5) / m - 0.5) * w * 0.8; f.tube([0, -t - 0.45, z], [L, -t - 0.45, z], 0.32) }
   if (kind === 'arch') f.shape('arch', 0, -t - L * 0.3, -w * 0.4, L, L * 0.3, w * 0.8)
 }
 
 function viaduct(world, x0, x1, y, z, r, foot = -200) {
   const n = Math.max(1, Math.round((x1 - x0) / r.range(15, 22))), s = (x1 - x0) / n, d = 7
   const f = new Face(world, [x0, y, z], [1, 0, 0], [0, 0, 1])
+  if (!world.stone) return false
   const deck = [f.hull(0, -1.5 - s * 0.7, -1, x1 - x0, 3.9 + s * 0.7, d + 2)], piers = [f.hull(0, foot - y, 0.4, x1 - x0, y - foot, d - 0.8)]
   if (!world.fits(deck, { inset: 6 }) || !world.fits(piers)) return false
   world.claim([...deck, ...piers])
   f.box(0, -1.5, -1, x1 - x0, 1.5, d + 2)
-  rail(f, [0, 0, d + 0.8], [x1 - x0, 0, d + 0.8], 2.2)
   for (let i = 0; i < n; i++) f.shape('arch', i * s, -1.5 - s * 0.7, 0, s, s * 0.7, d)
   for (let i = 0; i <= n; i++) f.box(i * s - s * 0.1, foot - y, 0.4, s * 0.2, y - foot - 1.5 - s * 0.7, d - 0.8)
   return true
