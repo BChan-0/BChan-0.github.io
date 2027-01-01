@@ -219,11 +219,16 @@ h3 { font-weight: 600; font-size: 1.05rem; line-height: 1.45; letter-spacing: -0
 .graph button:hover .dot { background: var(--ink); }
 .graph [aria-pressed="true"] .dot { width: 14px; height: 14px; background: var(--g2); }
 .value { position: absolute; bottom: calc(100% + 0.25rem); left: 50%; translate: -50% 0; padding: 0 0.25rem; font-size: 0.75rem; line-height: 1.4; color: var(--ink); background: #000000b3; border-radius: 4px; visibility: hidden; }
-.graph [aria-pressed="true"] .value, .graph button:hover .value, .graph button:focus-visible .value { visibility: visible; }
+.graph [aria-pressed="true"] .value, .graph button:hover .value, .graph button:focus-visible .value { visibility: inherit; }
 .graph button:hover, .graph button:focus-visible { z-index: 1; }
 .graph:has(button:hover) [aria-pressed="true"]:not(:hover) .value { visibility: hidden; }
 .tick { height: 1.75rem; line-height: 1.75rem; text-align: center; font-size: 0.75rem; color: var(--muted); }
 .graph [aria-pressed="true"] .tick { color: var(--ink); font-weight: 600; }
+
+/* As tall as the tallest */
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.stack > * { grid-area: 1 / 1; }
+.stack > :not(.on) { visibility: hidden; }
 
 .year { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; margin-top: 1.25rem; font-size: 0.875rem; line-height: 1.45; }
 .year .sum { grid-column: 1 / -1; }
@@ -233,7 +238,7 @@ h3 { font-weight: 600; font-size: 1.05rem; line-height: 1.45; letter-spacing: -0
 #wrapped .year button { color: var(--link); text-decoration: underline 1px; text-underline-offset: 0.22em; }
 #wrapped .year [data-on] { color: var(--g1); }
 .choose { display: flex; align-items: baseline; gap: 0.5rem; }
-#wrapped .choose button { min-height: 2.75rem; font-weight: 700; }
+#wrapped .choose button { min-width: 9ch; min-height: 2.75rem; font-weight: 700; } /* fits Past week */
 .choose button span { display: inline-block; color: transparent; background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g4), var(--g3), var(--g2), var(--g1)) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; }
 .choose button:hover span { filter: brightness(1.25); }
 @media (prefers-reduced-motion: no-preference) { .choose button span { animation: flip 0.35s ease-out, flow 4s linear infinite; } }

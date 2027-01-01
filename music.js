@@ -78,7 +78,7 @@
   };
   const next = () => play(queue.shift() || draw());
   const update = ({ data }) => {
-    if (ended && data.playingURI === ended) return; // late updates from the last song
+    if (ended && data.playingURI === ended) return;
     ended = '';
     playing = !data.isPaused;
     const { position, duration } = data;
@@ -112,11 +112,12 @@
     if (!seen.some(s => s.isIntersecting) || !panel.classList.contains('on')) return;
     watcher.disconnect();
     load();
+    if (LISTENBRAINZ) week().catch(() => {});
   }, { root: panel, rootMargin: '600px' }).observe(screen);
   addEventListener('hashchange', () => { if (playing && !panel.classList.contains('on')) player.pause(); });
 
   /* ---- Chart ---- */
-  const TOP = 350000, graph = make('div', { className: 'graph' }), detail = make('div', { className: 'year' });
+  const TOP = 350000, graph = make('div', { className: 'graph' }), detail = make('div', { className: 'stack' });
   for (const line of [100000, 200000, 300000]) {
     const rule = make('i', {}, make('span', { textContent: `${line / 1000}k` }));
     rule.style.bottom = `calc(1.75rem + (100% - 1.75rem) * ${line / TOP})`; // 1.75rem = year labels
@@ -140,63 +141,73 @@
     graph.append(b);
     return b;
   });
-  const show = y => {
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', YEARS[i] === y));
+  const years = YEARS.map(y => {
     const songs = make('ol', {}, ...y.songs.map(([name, artist, id]) => {
       if (!id) return make('li', {}, name);
       const b = make('button', { type: 'button', textContent: name });
       b.dataset.song = id;
       b.title = `Play ${name} by ${artist}`;
-      b.toggleAttribute('data-on', now[2] === id);
       b.addEventListener('click', () => play([name, artist, id]));
       return make('li', {}, b);
     }));
-    detail.replaceChildren(
+    return make('div', { className: 'year' },
       make('p', { className: 'sum' }, make('b', { textContent: `${y.year}: ${say(y.minutes)} minutes` }), ` (${Math.round(y.minutes / 1440)} days${y.from ? `, from ${y.from}` : ''})`),
       make('div', {}, make('h4', { textContent: 'Top artists' }), make('ol', {}, ...y.artists.map(a => make('li', { textContent: a })))),
       make('div', {}, make('h4', { textContent: 'Top songs' }), songs),
     );
-  };
+  });
+  detail.append(...years);
+  const show = y => YEARS.forEach((other, i) => {
+    buttons[i].setAttribute('aria-pressed', other === y);
+    years[i].classList.toggle('on', other === y);
+  });
   /* ---- All time ---- */
-  const ranking = rows => make('ol', { className: 'ranking' }, ...rows.map(([name, artist, id, plays, hours, link]) => {
-    const title = id ? make('button', { type: 'button', textContent: name, title: `Play ${name} by ${artist}` }) : make(link ? 'a' : 'span', { textContent: name, ...(link && { href: link, target: '_blank', rel: 'noopener' }) });
+  const ranking = rows => make('ol', { className: 'ranking' }, ...rows.map(([name, artist, id, plays, hours]) => {
+    const title = id ? make('button', { type: 'button', textContent: name, title: `Play ${name} by ${artist}` }) : make('span', { textContent: name });
     if (id) { title.dataset.song = id; title.addEventListener('click', () => play([name, artist, id])); }
     const bar = make('i');
     bar.style.width = `${plays / rows[0][3] * 100}%`;
     return make('li', {}, make('p', {}, title, artist && ` ${artist}`), make('p', { className: 'plays' }, make('b', { textContent: say(plays) }), hours ? ` plays, ${say(hours)} h` : plays === 1 ? ' play' : ' plays'), bar);
   }));
   const views = {
-    Minutes: ['each year', graph, detail],
+    Minutes: ['each year', make('div', {}, graph, detail)],
     Songs: ['most played', ranking(SONGS)],
     Artists: ['most played', ranking(ARTISTS.map(([name, ...rest]) => [name, '', '', ...rest]))],
   };
-  const names = Object.keys(views); // week joins when loaded
+  const names = Object.keys(views);
   const pick = make('button', { type: 'button', title: 'Next graph' });
-  const rest = make('span'), view = make('div');
+  const rest = make('span'), view = make('div', { className: 'stack' }, ...Object.values(views).map(v => v[1]));
   const change = name => {
-    const [words, ...parts] = views[name];
-    pick.replaceChildren(make('span', { textContent: name })); // new word flips in
+    const [words, part] = views[name];
+    pick.replaceChildren(make('span', { textContent: name })); // new word
     rest.textContent = words;
-    view.replaceChildren(...parts);
+    for (const other of view.children) other.classList.toggle('on', other === part);
     mark();
   };
   pick.addEventListener('click', () => change(names[(names.indexOf(pick.textContent) + 1) % names.length]));
   root.replaceChildren(screen, make('div', { className: 'deck' }, make('h4', { className: 'choose' }, pick, rest), skip), view);
   change(names[0]);
 
-  const plain = s => s.toLowerCase().replace(/[’']/g, '').replace(/\s*[([](feat|with|prod).*/, '');
-  const week = async (range, title) => {
-    const got = await fetch(`https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(LISTENBRAINZ)}/recordings?range=${range}&count=10`);
-    if (got.status !== 200) return false; // nothing yet
-    const rows = (await got.json()).payload.recordings.map(({ track_name: name, artist_name: artist, listen_count: plays }) => {
-      const known = [...pool, ...SONGS].find(s => plain(s[0]) === plain(name) && plain(s[1]) === plain(artist)); // playable here
-      return [name, artist, known?.[2], plays, 0, known ? '' : `https://open.spotify.com/search/${encodeURIComponent(`${name} ${artist}`)}`];
-    });
-    if (!rows.length) return false;
-    views[title] = ['my most played songs', ranking(rows)];
-    names.push(title);
-    return true;
+  const week = async () => {
+    const since = Date.now() / 1000 - 7 * 86400, songs = new Map();
+    let before = '';
+    for (let page = 0; page < 5; page++) { // 1000 plays each
+      const got = await fetch(`https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ)}/listens?count=1000${before}`);
+      if (!got.ok) break;
+      const { listens } = (await got.json()).payload;
+      const recent = listens.filter(l => l.listened_at >= since);
+      for (const { track_metadata: { track_name: name, artist_name: artist, additional_info: info } } of recent) {
+        const key = `${name}\n${artist}`;
+        if (!songs.has(key)) songs.set(key, [name, artist, info?.spotify_id?.split('/').pop(), 0]);
+        songs.get(key)[3]++;
+      }
+      if (recent.length < 1000) break;
+      before = `&max_ts=${listens.at(-1).listened_at}`;
+    }
+    if (!songs.size) return;
+    views['Past week'] = ['most played', ranking([...songs.values()].sort((a, b) => b[3] - a[3]).slice(0, 10))]; // newest first
+    view.append(views['Past week'][1]);
+    names.push('Past week');
   };
-  if (LISTENBRAINZ) week('week', 'Past week').then(found => found || week('this_week', 'This week')).catch(() => {});
   show(YEARS.at(-1));
 })();
